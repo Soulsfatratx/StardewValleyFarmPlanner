@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stardew Valley Farm Designer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1f2e;
+      color: #e8d5b7;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: #2d1b00;
+      border-bottom: 2px solid #8b6914;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: #ffd700;
+      text-shadow: 1px 1px 0 #5a3d00;
+    }
+
+    .header-sub { color: #888; font-size: 0.78rem; }
+
+    .header-btns { margin-left: auto; display: flex; gap: 6px; }
+
+    .btn {
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 1px solid #8b6914;
+      background: #3d2800;
+      color: #ffd700;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #5a3d00; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      background: #1e2435;
+      border-right: 2px solid #2e3550;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar-search { padding: 8px; border-bottom: 1px solid #2e3550; }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #3a4060;
+      background: #252d40;
+      color: #e8d5b7;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .sidebar-search input:focus { border-color: #ffd700; }
+    .sidebar-search input::placeholder { color: #556; }
+
+    .sidebar-items { flex: 1; overflow-y: auto; padding: 4px; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #ffd700;
+      user-select: none;
+      margin-top: 3px;
+    }
+    .category-header:hover { background: rgba(255,215,0,0.07); }
+
+    .category-arrow { transition: transform 0.2s; font-size: 0.6rem; }
+    .category-arrow.open { transform: rotate(90deg); }
+
+    .category-items { padding-left: 2px; }
+    .category-items.hidden { display: none; }
+
+    .item-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b8a890;
+      cursor: pointer;
+      font-size: 0.8rem;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .item-btn:hover { background: rgba(255,255,255,0.05); color: #e8d5b7; }
+    .item-btn.selected {
+      background: rgba(255,215,0,0.12);
+      color: #ffd700;
+      border-color: rgba(255,215,0,0.25);
+    }
+
+    .item-icon {
+      width: 18px; height: 18px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .item-size { margin-left: auto; font-size: 0.65rem; color: #667; flex-shrink: 0; }
+
+    .selected-info {
+      padding: 10px;
+      border-top: 1px solid #2e3550;
+      min-height: 72px;
+    }
+    .si-name { font-weight: 700; color: #ffd700; font-size: 0.85rem; margin-bottom: 3px; }
+    .si-tip { color: #888; font-size: 0.72rem; line-height: 1.45; }
+
+    /* ── Canvas area ── */
+    .canvas-area {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      background: #0a0e16;
+    }
+
+    #farmCanvas { display: block; cursor: crosshair; }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .zoom-btn {
+      width: 30px; height: 30px;
+      border-radius: 5px;
+      border: 1px solid #2e3550;
+      background: rgba(20,26,40,0.92);
+      color: #c8b89a;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .zoom-btn:hover { background: rgba(50,60,90,0.92); }
+    .zoom-btn.fit { font-size: 0.6rem; }
+
+    .tool-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .tool-btn {
+      padding: 4px 11px;
+      border-radius: 4px;
+      border: 1px solid #2e3550;
+      background: rgba(20,26,40,0.9);
+      color: #c8b89a;
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.12s;
+    }
+    .tool-btn.active {
+      background: rgba(255,215,0,0.12);
+      border-color: rgba(255,215,0,0.4);
+      color: #ffd700;
+    }
+
+    .coords-display {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(0,0,0,0.65);
+      color: #8a9aaa;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: monospace;
+      pointer-events: none;
+    }
+
+    .legend {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.65);
+      border-radius: 5px;
+      padding: 6px 9px;
+      font-size: 0.68rem;
+      color: #8a9aaa;
+      pointer-events: none;
+    }
+    .legend-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+    .legend-row:last-child { margin-bottom: 0; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
+
+    .sidebar-items::-webkit-scrollbar { width: 4px; }
+    .sidebar-items::-webkit-scrollbar-thumb { background: #2e3550; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:1.4rem">🌱</span>
+  <h1>Stardew Valley Farm Designer</h1>
+  <span class="header-sub">Standard Farm · 80×65 tiles</span>
+  <div class="header-btns">
+    <button class="btn" onclick="clearFarm()">🗑 Clear</button>
+    <button class="btn" onclick="exportLayout()">💾 Export</button>
+    <button class="btn" onclick="importLayout()">📂 Import</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="sidebar">
+    <div class="sidebar-search">
+      <input type="text" id="searchInput" placeholder="Search items…" oninput="filterItems(this.value)">
+    </div>
+    <div class="sidebar-items" id="sidebarItems"></div>
+    <div class="selected-info" id="selectedInfo">
+      <div style="color:#445;font-size:0.75rem">Select an item, then click the<br>farm to place it. Right-click removes.</div>
+    </div>
+  </div>
+
+  <div class="canvas-area" id="canvasArea">
+    <canvas id="farmCanvas"></canvas>
+
+    <div class="legend">
+      <div class="legend-row"><div class="legend-swatch" style="background:#3a6b23"></div>Farmable</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:#1c3a10"></div>Non-farmable</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:#6b3d1e"></div>Fixed building</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:#1a3854"></div>Water</div>
+    </div>
+
+    <div class="tool-bar">
+      <button class="tool-btn active" id="toolPlace"  onclick="setTool('place')">Place [P]</button>
+      <button class="tool-btn"        id="toolErase"  onclick="setTool('erase')">Erase [E]</button>
+      <button class="tool-btn"        id="toolPan"    onclick="setTool('pan')">Pan [Space]</button>
+    </div>
+
+    <div class="coords-display" id="coordsDisplay">—</div>
+
+    <div class="zoom-controls">
+      <button class="zoom-btn" onclick="zoom(1.2)">+</button>
+      <button class="zoom-btn" onclick="zoom(0.83)">−</button>
+      <button class="zoom-btn fit" onclick="resetView()">FIT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// ITEMS DATABASE
+// ═══════════════════════════════════════════════════════════════════
+const CATEGORIES = [
+  {
+    id: 'spring', label: 'Crops — Spring', emoji: '🌸',
+    items: [
+      { id: 'parsnip',     name: 'Parsnip',     w:1, h:1, color:'#f4c842', emoji:'🥕' },
+      { id: 'potato',      name: 'Potato',      w:1, h:1, color:'#c49a50', emoji:'🥔' },
+      { id: 'cauliflower', name: 'Cauliflower', w:1, h:1, color:'#dde8d0', emoji:'🥦' },
+      { id: 'green_bean',  name: 'Green Bean',  w:1, h:1, color:'#4e8040', emoji:'🫘' },
+      { id: 'kale',        name: 'Kale',        w:1, h:1, color:'#3a6e30', emoji:'🥬' },
+      { id: 'garlic',      name: 'Garlic',      w:1, h:1, color:'#e0d8c0', emoji:'🧄' },
+      { id: 'coffee_bean', name: 'Coffee Bean', w:1, h:1, color:'#5c3d1e', emoji:'☕' },
+      { id: 'strawberry',  name: 'Strawberry',  w:1, h:1, color:'#e03030', emoji:'🍓' },
+      { id: 'rhubarb',     name: 'Rhubarb',     w:1, h:1, color:'#b83030', emoji:'🌿' },
+      { id: 'tulip',       name: 'Tulip',       w:1, h:1, color:'#e070a0', emoji:'🌷' },
+      { id: 'blue_jazz',   name: 'Blue Jazz',   w:1, h:1, color:'#6080d0', emoji:'🌸' },
+    ]
+  },
+  {
+    id: 'summer', label: 'Crops — Summer', emoji: '☀️',
+    items: [
+      { id: 'melon',        name: 'Melon',        w:1, h:1, color:'#70b040', emoji:'🍈' },
+      { id: 'tomato',       name: 'Tomato',       w:1, h:1, color:'#d82818', emoji:'🍅' },
+      { id: 'blueberry',    name: 'Blueberry',    w:1, h:1, color:'#4050b0', emoji:'🫐' },
+      { id: 'hot_pepper',   name: 'Hot Pepper',   w:1, h:1, color:'#d85010', emoji:'🌶' },
+      { id: 'starfruit',    name: 'Starfruit',    w:1, h:1, color:'#e8d818', emoji:'⭐' },
+      { id: 'corn',         name: 'Corn',         w:1, h:1, color:'#e8c030', emoji:'🌽' },
+      { id: 'hops',         name: 'Hops',         w:1, h:1, color:'#78a030', emoji:'🌿' },
+      { id: 'sunflower',    name: 'Sunflower',    w:1, h:1, color:'#e8a018', emoji:'🌻' },
+      { id: 'radish',       name: 'Radish',       w:1, h:1, color:'#d85090', emoji:'🔴' },
+      { id: 'red_cabbage',  name: 'Red Cabbage',  w:1, h:1, color:'#702890', emoji:'🥬' },
+      { id: 'wheat',        name: 'Wheat',        w:1, h:1, color:'#c8a030', emoji:'🌾' },
+      { id: 'summer_spangle',name:'Summer Spangle',w:1,h:1, color:'#e07820', emoji:'🌼' },
+    ]
+  },
+  {
+    id: 'fall', label: 'Crops — Fall', emoji: '🍂',
+    items: [
+      { id: 'pumpkin',       name: 'Pumpkin',       w:1, h:1, color:'#d86010', emoji:'🎃' },
+      { id: 'yam',           name: 'Yam',           w:1, h:1, color:'#8050b0', emoji:'🍠' },
+      { id: 'bok_choy',      name: 'Bok Choy',      w:1, h:1, color:'#40a040', emoji:'🥬' },
+      { id: 'amaranth',      name: 'Amaranth',      w:1, h:1, color:'#782890', emoji:'💜' },
+      { id: 'grape',         name: 'Grape',         w:1, h:1, color:'#6030a0', emoji:'🍇' },
+      { id: 'cranberry',     name: 'Cranberry',     w:1, h:1, color:'#b02030', emoji:'🔴' },
+      { id: 'artichoke',     name: 'Artichoke',     w:1, h:1, color:'#506830', emoji:'🌿' },
+      { id: 'beet',          name: 'Beet',          w:1, h:1, color:'#901840', emoji:'🟣' },
+      { id: 'sweet_gem_berry',name:'Sweet Gem Berry',w:1,h:1, color:'#d84090', emoji:'💎' },
+      { id: 'fairy_rose',    name: 'Fairy Rose',    w:1, h:1, color:'#e058a0', emoji:'🌹' },
+      { id: 'eggplant',      name: 'Eggplant',      w:1, h:1, color:'#602888', emoji:'🍆' },
+    ]
+  },
+  {
+    id: 'special', label: 'Crops — Special', emoji: '✨',
+    items: [
+      { id: 'ancient_fruit', name: 'Ancient Fruit', w:1, h:1, color:'#b060c8', emoji:'🌸' },
+      { id: 'cactus_fruit',  name: 'Cactus Fruit',  w:1, h:1, color:'#38902a', emoji:'🌵' },
+    ]
+  },
+  {
+    id: 'fruit_trees', label: 'Fruit Trees', emoji: '🌳',
+    note: 'Needs 3×3 clear space',
+    items: [
+      { id: 'apple_tree',       name: 'Apple Tree',       w:3, h:3, color:'#c03838', emoji:'🍎' },
+      { id: 'apricot_tree',     name: 'Apricot Tree',     w:3, h:3, color:'#e09010', emoji:'🍑' },
+      { id: 'cherry_tree',      name: 'Cherry Tree',      w:3, h:3, color:'#d83050', emoji:'🍒' },
+      { id: 'orange_tree',      name: 'Orange Tree',      w:3, h:3, color:'#e06010', emoji:'🍊' },
+      { id: 'peach_tree',       name: 'Peach Tree',       w:3, h:3, color:'#e89870', emoji:'🍑' },
+      { id: 'pomegranate_tree', name: 'Pomegranate Tree', w:3, h:3, color:'#b02838', emoji:'🍎' },
+      { id: 'banana_tree',      name: 'Banana Tree',      w:3, h:3, color:'#e8c810', emoji:'🍌' },
+      { id: 'mango_tree',       name: 'Mango Tree',       w:3, h:3, color:'#e08018', emoji:'🥭' },
+    ]
+  },
+  {
+    id: 'trees', label: 'Trees', emoji: '🌲',
+    items: [
+      { id: 'maple_tree',    name: 'Maple Tree',    w:1, h:1, color:'#b86018', emoji:'🍁' },
+      { id: 'oak_tree',      name: 'Oak Tree',      w:1, h:1, color:'#508028', emoji:'🌳' },
+      { id: 'pine_tree',     name: 'Pine Tree',     w:1, h:1, color:'#187838', emoji:'🌲' },
+      { id: 'mahogany_tree', name: 'Mahogany Tree', w:1, h:1, color:'#602818', emoji:'🌳' },
+      { id: 'mushroom_tree', name: 'Mushroom Tree', w:1, h:1, color:'#906050', emoji:'🍄' },
+    ]
+  },
+  {
+    id: 'buildings', label: 'Farm Buildings', emoji: '🏠',
+    items: [
+      { id: 'coop',         name: 'Coop',         w:6,  h:3, color:'#b08050', emoji:'🐔' },
+      { id: 'big_coop',     name: 'Big Coop',     w:6,  h:3, color:'#b88858', emoji:'🐔' },
+      { id: 'deluxe_coop',  name: 'Deluxe Coop',  w:6,  h:3, color:'#c09060', emoji:'🐔' },
+      { id: 'barn',         name: 'Barn',         w:7,  h:4, color:'#983030', emoji:'🐄' },
+      { id: 'big_barn',     name: 'Big Barn',     w:7,  h:4, color:'#a03838', emoji:'🐄' },
+      { id: 'deluxe_barn',  name: 'Deluxe Barn',  w:7,  h:4, color:'#a84040', emoji:'🐄' },
+      { id: 'slime_hutch',  name: 'Slime Hutch',  w:11, h:6, color:'#488838', emoji:'🟢' },
+      { id: 'fish_pond',    name: 'Fish Pond',    w:5,  h:5, color:'#1858a0', emoji:'🐟' },
+      { id: 'well',         name: 'Well',         w:3,  h:3, color:'#788898', emoji:'💧' },
+      { id: 'silo',         name: 'Silo',         w:3,  h:3, color:'#b0a870', emoji:'🌾' },
+      { id: 'mill',         name: 'Mill',         w:4,  h:2, color:'#b89050', emoji:'⚙️' },
+      { id: 'shed',         name: 'Shed',         w:7,  h:3, color:'#906030', emoji:'🏚' },
+      { id: 'big_shed',     name: 'Big Shed',     w:7,  h:3, color:'#a07040', emoji:'🏚' },
+      { id: 'greenhouse',   name: 'Greenhouse',   w:7,  h:6, color:'#389038', emoji:'🏡' },
+      { id: 'junimo_hut',   name: 'Junimo Hut',   w:3,  h:2, color:'#80d890', emoji:'💚' },
+      { id: 'cabin',        name: 'Cabin',        w:5,  h:3, color:'#90b0c0', emoji:'🏠' },
+    ]
+  },
+  {
+    id: 'equipment', label: 'Artisan Equipment', emoji: '⚙️',
+    items: [
+      { id: 'keg',                name: 'Keg',                w:2, h:1, color:'#7a5a14', emoji:'🪣' },
+      { id: 'preserves_jar',      name: 'Preserves Jar',      w:2, h:1, color:'#b07840', emoji:'🫙' },
+      { id: 'cheese_press',       name: 'Cheese Press',       w:2, h:1, color:'#e0c040', emoji:'🧀' },
+      { id: 'loom',               name: 'Loom',               w:2, h:1, color:'#c8c8b0', emoji:'🪡' },
+      { id: 'mayonnaise_machine', name: 'Mayonnaise Machine', w:2, h:1, color:'#e8e0a0', emoji:'🥚' },
+      { id: 'oil_maker',          name: 'Oil Maker',          w:2, h:1, color:'#c8a030', emoji:'🫙' },
+      { id: 'bee_house',          name: 'Bee House',          w:1, h:1, color:'#e8b820', emoji:'🐝' },
+      { id: 'furnace',            name: 'Furnace',            w:2, h:1, color:'#b83010', emoji:'🔥' },
+      { id: 'recycling_machine',  name: 'Recycling Machine',  w:2, h:1, color:'#307870', emoji:'♻️' },
+      { id: 'bone_mill',          name: 'Bone Mill',          w:2, h:1, color:'#d8c8b0', emoji:'🦴' },
+      { id: 'charcoal_kiln',      name: 'Charcoal Kiln',      w:2, h:1, color:'#383838', emoji:'⬛' },
+      { id: 'crystalarium',       name: 'Crystalarium',       w:1, h:1, color:'#70b8e0', emoji:'💎' },
+      { id: 'geode_crusher',      name: 'Geode Crusher',      w:2, h:1, color:'#987050', emoji:'🪨' },
+      { id: 'seed_maker',         name: 'Seed Maker',         w:2, h:1, color:'#509830', emoji:'🌱' },
+      { id: 'solar_panel',        name: 'Solar Panel',        w:3, h:3, color:'#b8c848', emoji:'☀️' },
+      { id: 'mushroom_log',       name: 'Mushroom Log',       w:1, h:1, color:'#804820', emoji:'🍄' },
+      { id: 'fish_smoker',        name: 'Fish Smoker',        w:2, h:1, color:'#484038', emoji:'🐟' },
+      { id: 'dehydrator',         name: 'Dehydrator',         w:2, h:1, color:'#c09868', emoji:'🌀' },
+    ]
+  },
+  {
+    id: 'sprinklers', label: 'Sprinklers', emoji: '💧',
+    items: [
+      { id: 'sprinkler',         name: 'Sprinkler',         w:1, h:1, color:'#3878b8', emoji:'💧', note:'Waters 4 adjacent tiles' },
+      { id: 'quality_sprinkler', name: 'Quality Sprinkler', w:1, h:1, color:'#28a0d8', emoji:'💦', note:'Waters 8 surrounding tiles' },
+      { id: 'iridium_sprinkler', name: 'Iridium Sprinkler', w:1, h:1, color:'#9050d8', emoji:'✨', note:'Waters 24 surrounding tiles' },
+    ]
+  },
+  {
+    id: 'flooring', label: 'Flooring', emoji: '🟫',
+    items: [
+      { id: 'wood_floor',         name: 'Wood Floor',         w:1, h:1, color:'#b88040', emoji:'🟫' },
+      { id: 'stone_floor',        name: 'Stone Floor',        w:1, h:1, color:'#888880', emoji:'⬜' },
+      { id: 'brick_floor',        name: 'Brick Floor',        w:1, h:1, color:'#984030', emoji:'🟥' },
+      { id: 'plank_floor',        name: 'Plank Floor',        w:1, h:1, color:'#a87850', emoji:'🟫' },
+      { id: 'crystal_floor',      name: 'Crystal Floor',      w:1, h:1, color:'#70c8e8', emoji:'💠' },
+      { id: 'rustic_plank_floor', name: 'Rustic Plank Floor', w:1, h:1, color:'#805838', emoji:'🟫' },
+      { id: 'stone_walkway',      name: 'Stone Walkway',      w:1, h:1, color:'#989890', emoji:'⬜' },
+    ]
+  },
+  {
+    id: 'paths', label: 'Paths', emoji: '🛤',
+    items: [
+      { id: 'gravel_path',      name: 'Gravel Path',      w:1, h:1, color:'#989870', emoji:'⬜' },
+      { id: 'wood_path',        name: 'Wood Path',        w:1, h:1, color:'#b89848', emoji:'🟫' },
+      { id: 'crystal_path',     name: 'Crystal Path',     w:1, h:1, color:'#50c8e0', emoji:'💠' },
+      { id: 'cobblestone_path', name: 'Cobblestone Path', w:1, h:1, color:'#787868', emoji:'⬜' },
+      { id: 'steppingstone',    name: 'Steppingstone',    w:1, h:1, color:'#888878', emoji:'🪨' },
+    ]
+  },
+  {
+    id: 'fences', label: 'Fences & Gates', emoji: '🪵',
+    items: [
+      { id: 'wood_fence',     name: 'Wood Fence',     w:1, h:1, color:'#b89050', emoji:'🪵' },
+      { id: 'stone_fence',    name: 'Stone Fence',    w:1, h:1, color:'#888878', emoji:'🪨' },
+      { id: 'iron_fence',     name: 'Iron Fence',     w:1, h:1, color:'#9898a8', emoji:'⬜' },
+      { id: 'hardwood_fence', name: 'Hardwood Fence', w:1, h:1, color:'#604018', emoji:'🪵' },
+      { id: 'gate',           name: 'Gate',           w:1, h:1, color:'#805828', emoji:'🚪' },
+    ]
+  },
+  {
+    id: 'decorations', label: 'Decorations & Other', emoji: '🌟',
+    items: [
+      { id: 'scarecrow',         name: 'Scarecrow',         w:1, h:1, color:'#b87820', emoji:'🧟', note:'8-tile radius protection' },
+      { id: 'deluxe_scarecrow',  name: 'Deluxe Scarecrow',  w:1, h:1, color:'#c88830', emoji:'🧟', note:'16-tile radius protection' },
+      { id: 'garden_pot',        name: 'Garden Pot',        w:1, h:1, color:'#b08858', emoji:'🪴' },
+      { id: 'jack_o_lantern',    name: "Jack-O-Lantern",    w:1, h:1, color:'#d87010', emoji:'🎃' },
+      { id: 'lightning_rod',     name: 'Lightning Rod',     w:1, h:1, color:'#c8c840', emoji:'⚡' },
+      { id: 'chest',             name: 'Chest',             w:1, h:1, color:'#b07030', emoji:'📦' },
+      { id: 'stone_chest',       name: 'Stone Chest',       w:1, h:1, color:'#888880', emoji:'📦' },
+      { id: 'campfire',          name: 'Campfire',          w:1, h:1, color:'#d05010', emoji:'🔥' },
+      { id: 'mini_fridge',       name: 'Mini-Fridge',       w:1, h:1, color:'#c8d8e8', emoji:'❄️' },
+      { id: 'mini_shipping_bin', name: 'Mini Shipping Bin', w:1, h:1, color:'#b09050', emoji:'📫' },
+    ]
+  },
+];
+
+// Flat item lookup by id
+const ITEM_MAP = {};
+CATEGORIES.forEach(cat => cat.items.forEach(item => { ITEM_MAP[item.id] = item; }));
+
+// ═══════════════════════════════════════════════════════════════════
+// STANDARD FARM LAYOUT — 80×65 tiles
+// ═══════════════════════════════════════════════════════════════════
+const FARM_W = 80, FARM_H = 65;
+const T_FARM = 0, T_NOFARM = 1, T_BUILDING = 2, T_WATER = 3;
+
+const TILE_BG = {
+  [T_FARM]:     '#3a6b23',
+  [T_NOFARM]:   '#1c3a10',
+  [T_BUILDING]: '#6b3d1e',
+  [T_WATER]:    '#1a3854',
+};
+
+function buildStandardFarm() {
+  const g = Array.from({length: FARM_H}, () => new Uint8Array(FARM_W).fill(T_FARM));
+
+  function fill(x1, y1, x2, y2, t) {
+    for (let y = Math.max(0,y1); y < Math.min(FARM_H,y2); y++)
+      for (let x = Math.max(0,x1); x < Math.min(FARM_W,x2); x++)
+        g[y][x] = t;
+  }
+
+  // ── Outer non-farmable borders ──
+  fill(0,  0,  80, 3,  T_NOFARM);  // top
+  fill(0,  62, 80, 65, T_NOFARM);  // bottom
+  fill(0,  0,  3,  65, T_NOFARM);  // left
+  fill(76, 0,  80, 65, T_NOFARM);  // right
+
+  // ── Upper-left greenhouse locked area ──
+  fill(3, 3, 14, 8, T_NOFARM);
+
+  // ── Upper-right forest (above farmhouse) ──
+  fill(52, 3, 76, 11, T_NOFARM);
+
+  // ── Farmhouse (fixed, standard position) ──
+  fill(58, 11, 72, 21, T_BUILDING);
+
+  // ── River / water (bottom strip) ──
+  fill(3, 56, 76, 62, T_WATER);
+
+  // ── Small pond (lower-left, standard farm feature) ──
+  fill(3, 49, 17, 56, T_WATER);
+
+  // ── Right-side forest strip (south of farmhouse) ──
+  fill(72, 21, 76, 56, T_NOFARM);
+
+  return g;
+}
+
+const farmLayout = buildStandardFarm();
+
+// ═══════════════════════════════════════════════════════════════════
+// PLACED-ITEM STATE
+// ═══════════════════════════════════════════════════════════════════
+let farmItems  = {};          // { iid: { id, x, y } }
+let nextIid    = 0;
+// occupancy[y][x] = iid | null
+let occupancy  = Array.from({length: FARM_H}, () => new Array(FARM_W).fill(null));
+
+function clearOccupancy() {
+  occupancy = Array.from({length: FARM_H}, () => new Array(FARM_W).fill(null));
+}
+
+function canPlaceAt(tx, ty, item) {
+  if (tx < 0 || ty < 0 || tx + item.w > FARM_W || ty + item.h > FARM_H) return false;
+  for (let dy = 0; dy < item.h; dy++)
+    for (let dx = 0; dx < item.w; dx++) {
+      const cx = tx+dx, cy = ty+dy;
+      if (farmLayout[cy][cx] !== T_FARM) return false;
+      if (occupancy[cy][cx] !== null) return false;
+    }
+  return true;
+}
+
+function placeItem(tx, ty) {
+  if (!selectedId) return;
+  const item = ITEM_MAP[selectedId];
+  if (!item) return;
+
+  // Allow overwriting 1×1 items with other 1×1 items (paint flooring etc.)
+  if (item.w === 1 && item.h === 1) {
+    const existIid = occupancy[ty]?.[tx];
+    if (existIid !== null && existIid !== undefined) {
+      const existing = ITEM_MAP[farmItems[existIid]?.id];
+      if (existing && existing.w === 1 && existing.h === 1) removeItemByIid(existIid);
+    }
+  }
+
+  if (!canPlaceAt(tx, ty, item)) return;
+  const iid = nextIid++;
+  farmItems[iid] = { id: selectedId, x: tx, y: ty };
+  for (let dy = 0; dy < item.h; dy++)
+    for (let dx = 0; dx < item.w; dx++)
+      occupancy[ty+dy][tx+dx] = iid;
+  render();
+}
+
+function removeItemByIid(iid) {
+  const pi = farmItems[iid];
+  if (!pi) return;
+  const item = ITEM_MAP[pi.id];
+  if (item) {
+    for (let dy = 0; dy < item.h; dy++)
+      for (let dx = 0; dx < item.w; dx++) {
+        const cx = pi.x+dx, cy = pi.y+dy;
+        if (occupancy[cy]?.[cx] === iid) occupancy[cy][cx] = null;
+      }
+  }
+  delete farmItems[iid];
+}
+
+function eraseAt(tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= FARM_W || ty >= FARM_H) return;
+  const iid = occupancy[ty][tx];
+  if (iid !== null) { removeItemByIid(iid); render(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CANVAS / VIEWPORT
+// ═══════════════════════════════════════════════════════════════════
+const canvas      = document.getElementById('farmCanvas');
+const ctx         = canvas.getContext('2d');
+const canvasArea  = document.getElementById('canvasArea');
+
+let tileSize  = 12;
+let offsetX   = 0, offsetY = 0;
+let selectedId    = null;
+let hoveredTile   = null;
+let currentTool   = 'place';
+let isPainting    = false;
+let isPanning     = false;
+let panStart      = null;
+
+function resizeCanvas() {
+  canvas.width  = canvasArea.clientWidth;
+  canvas.height = canvasArea.clientHeight;
+  render();
+}
+
+function tileToScreen(tx, ty) {
+  return { sx: Math.floor(offsetX + tx * tileSize), sy: Math.floor(offsetY + ty * tileSize) };
+}
+function screenToTile(sx, sy) {
+  return { tx: Math.floor((sx - offsetX) / tileSize), ty: Math.floor((sy - offsetY) / tileSize) };
+}
+
+// ── Render ──────────────────────────────────────────────────────────
+function render() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0e16';
+  ctx.fillRect(0, 0, W, H);
+
+  const { tx: x0r, ty: y0r } = screenToTile(0, 0);
+  const { tx: x1r, ty: y1r } = screenToTile(W, H);
+  const x0 = Math.max(0, x0r-1), y0 = Math.max(0, y0r-1);
+  const x1 = Math.min(FARM_W-1, x1r+1), y1 = Math.min(FARM_H-1, y1r+1);
+
+  // Farm tiles
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      const { sx, sy } = tileToScreen(tx, ty);
+      ctx.fillStyle = TILE_BG[farmLayout[ty][tx]] ?? '#1e2435';
+      ctx.fillRect(sx, sy, tileSize, tileSize);
+    }
+  }
+
+  // Grid lines
+  if (tileSize >= 5) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for (let ty = y0; ty <= y1+1; ty++) {
+      const { sy } = tileToScreen(0, ty);
+      ctx.moveTo(tileToScreen(x0,ty).sx, sy);
+      ctx.lineTo(tileToScreen(x1+1,ty).sx, sy);
+    }
+    for (let tx = x0; tx <= x1+1; tx++) {
+      const { sx } = tileToScreen(tx, 0);
+      ctx.moveTo(sx, tileToScreen(tx,y0).sy);
+      ctx.lineTo(sx, tileToScreen(tx,y1+1).sy);
+    }
+    ctx.stroke();
+  }
+
+  // Placed items
+  for (const pi of Object.values(farmItems)) {
+    const item = ITEM_MAP[pi.id];
+    if (!item) continue;
+    const { sx, sy } = tileToScreen(pi.x, pi.y);
+    const pw = item.w * tileSize, ph = item.h * tileSize;
+    if (sx+pw < 0 || sx > W || sy+ph < 0 || sy > H) continue;
+
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = item.color;
+    ctx.fillRect(sx+1, sy+1, pw-2, ph-2);
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(sx+1, sy+1, pw-2, ph-2);
+
+    if (tileSize >= 8) {
+      const fsize = Math.min(item.w * tileSize * 0.55, item.h * tileSize * 0.55, 22);
+      ctx.font = `${fsize}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'transparent'; // emoji only
+      ctx.fillText(item.emoji, sx + pw/2, sy + ph/2);
+    }
+
+    if (tileSize >= 16 && (item.w > 1 || item.h > 1)) {
+      const lh = 11;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(sx+1, sy+ph-lh-1, pw-2, lh+1);
+      ctx.fillStyle = '#fff';
+      ctx.font = `${Math.min(9, lh-1)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.name, sx+pw/2, sy+ph-lh/2-1);
+    }
+  }
+
+  // Farmhouse label
+  {
+    const { sx, sy } = tileToScreen(58, 11);
+    const pw = 14*tileSize, ph = 10*tileSize;
+    if (tileSize >= 5) {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.font = `${Math.min(tileSize*2, 18)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🏡', sx+pw/2, sy+ph/2);
+    }
+  }
+
+  // Hover preview
+  if (hoveredTile && currentTool === 'place' && selectedId) {
+    const item = ITEM_MAP[selectedId];
+    if (item) {
+      const { sx, sy } = tileToScreen(hoveredTile.tx, hoveredTile.ty);
+      const pw = item.w * tileSize, ph = item.h * tileSize;
+      const ok = canPlaceAt(hoveredTile.tx, hoveredTile.ty, item);
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = ok ? item.color : '#e03030';
+      ctx.fillRect(sx, sy, pw, ph);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = ok ? '#ffffff' : '#ff3030';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx, sy, pw, ph);
+      if (tileSize >= 8) {
+        const fsize = Math.min(item.w*tileSize*0.55, item.h*tileSize*0.55, 22);
+        ctx.font = `${fsize}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.emoji, sx+pw/2, sy+ph/2);
+      }
+    }
+  }
+
+  // Erase hover
+  if (hoveredTile && currentTool === 'erase') {
+    const iid = occupancy[hoveredTile.ty]?.[hoveredTile.tx];
+    if (iid !== null && iid !== undefined) {
+      const pi = farmItems[iid];
+      const item = pi && ITEM_MAP[pi.id];
+      if (item) {
+        const { sx, sy } = tileToScreen(pi.x, pi.y);
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = '#e03030';
+        ctx.fillRect(sx, sy, item.w*tileSize, item.h*tileSize);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ff3030';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx, sy, item.w*tileSize, item.h*tileSize);
+      }
+    }
+  }
+
+  // Farm boundary
+  const { sx: bx, sy: by } = tileToScreen(0, 0);
+  ctx.strokeStyle = 'rgba(255,215,0,0.2)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, FARM_W*tileSize, FARM_H*tileSize);
+
+  // Tile coords overlay at high zoom
+  if (tileSize >= 28) {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.font = '7px monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++) {
+        const { sx, sy } = tileToScreen(tx, ty);
+        ctx.fillText(`${tx},${ty}`, sx+1, sy+1);
+      }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════════════════════════════
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+
+  if (isPanning && panStart) {
+    offsetX += sx - panStart.x;
+    offsetY += sy - panStart.y;
+    panStart = { x: sx, y: sy };
+    render(); return;
+  }
+
+  const { tx, ty } = screenToTile(sx, sy);
+  hoveredTile = { tx, ty };
+
+  const inFarm = tx >= 0 && tx < FARM_W && ty >= 0 && ty < FARM_H;
+  document.getElementById('coordsDisplay').textContent =
+    inFarm ? `Tile  ${tx}, ${ty}` : 'Outside farm';
+
+  if (isPainting) {
+    if (currentTool === 'place') placeItem(tx, ty);
+    else if (currentTool === 'erase') eraseAt(tx, ty);
+  }
+  render();
+});
+
+canvas.addEventListener('mousedown', e => {
+  const r = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const { tx, ty } = screenToTile(sx, sy);
+
+  if (e.button === 1 || currentTool === 'pan') {
+    isPanning = true;
+    panStart = { x: sx, y: sy };
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
+  if (e.button === 2) { eraseAt(tx, ty); return; }
+
+  if (currentTool === 'place') { placeItem(tx, ty); isPainting = true; }
+  else if (currentTool === 'erase') { eraseAt(tx, ty); isPainting = true; }
+});
+
+canvas.addEventListener('mouseup', () => {
+  isPainting = false; isPanning = false; panStart = null;
+  canvas.style.cursor = currentTool === 'pan' ? 'grab' : 'crosshair';
+});
+
+canvas.addEventListener('mouseleave', () => {
+  hoveredTile = null; isPainting = false; isPanning = false;
+  render();
+});
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const factor = e.deltaY < 0 ? 1.15 : 0.87;
+  const ns = Math.max(3, Math.min(64, tileSize * factor));
+  offsetX = sx - (sx - offsetX) * (ns / tileSize);
+  offsetY = sy - (sy - offsetY) * (ns / tileSize);
+  tileSize = ns;
+  render();
+}, { passive: false });
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'e' || e.key === 'E') setTool('erase');
+  else if (e.key === 'p' || e.key === 'P') setTool('place');
+  else if (e.key === ' ')  { e.preventDefault(); setTool('pan'); }
+  else if (e.key === 'Escape') {
+    selectedId = null;
+    document.querySelectorAll('.item-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('selectedInfo').innerHTML =
+      '<div style="color:#445;font-size:0.75rem">Select an item, then click the<br>farm to place it. Right-click removes.</div>';
+    render();
+  }
+  else if (e.key === 'Delete') {
+    if (hoveredTile) eraseAt(hoveredTile.tx, hoveredTile.ty);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOLS
+// ═══════════════════════════════════════════════════════════════════
+function setTool(t) {
+  currentTool = t;
+  ['place','erase','pan'].forEach(k => {
+    const el = document.getElementById(`tool${k[0].toUpperCase()}${k.slice(1)}`);
+    el.classList.toggle('active', k === t);
+  });
+  canvas.style.cursor = t === 'pan' ? 'grab' : 'crosshair';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ZOOM / VIEW
+// ═══════════════════════════════════════════════════════════════════
+function zoom(factor) {
+  const cx = canvas.width/2, cy = canvas.height/2;
+  const ns = Math.max(3, Math.min(64, tileSize * factor));
+  offsetX = cx - (cx - offsetX) * (ns / tileSize);
+  offsetY = cy - (cy - offsetY) * (ns / tileSize);
+  tileSize = ns;
+  render();
+}
+
+function resetView() {
+  tileSize = Math.min((canvas.width - 40) / FARM_W, (canvas.height - 40) / FARM_H);
+  offsetX = (canvas.width  - FARM_W * tileSize) / 2;
+  offsetY = (canvas.height - FARM_H * tileSize) / 2;
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════════════
+function buildSidebar() {
+  const container = document.getElementById('sidebarItems');
+  container.innerHTML = '';
+
+  CATEGORIES.forEach(cat => {
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = `<span class="category-arrow">▶</span>${cat.emoji} ${cat.label}`;
+    header.addEventListener('click', () => toggleCat(cat.id));
+    container.appendChild(header);
+
+    const list = document.createElement('div');
+    list.className = 'category-items hidden';
+    list.id = `cat-${cat.id}`;
+
+    cat.items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'item-btn';
+      btn.id = `item-${item.id}`;
+      btn.dataset.itemId = item.id;
+      btn.dataset.search = `${cat.label} ${item.name}`.toLowerCase();
+      btn.innerHTML = `
+        <div class="item-icon" style="background:${item.color}">${item.emoji}</div>
+        <span>${item.name}</span>
+        <span class="item-size">${item.w}×${item.h}</span>`;
+      btn.addEventListener('click', () => selectItem(item.id));
+      list.appendChild(btn);
+    });
+
+    container.appendChild(list);
+  });
+}
+
+function toggleCat(id) {
+  const list = document.getElementById(`cat-${id}`);
+  const arrow = list.previousElementSibling.querySelector('.category-arrow');
+  const wasHidden = list.classList.contains('hidden');
+  list.classList.toggle('hidden', !wasHidden);
+  arrow.classList.toggle('open', wasHidden);
+}
+
+function selectItem(itemId) {
+  selectedId = itemId;
+  document.querySelectorAll('.item-btn').forEach(b =>
+    b.classList.toggle('selected', b.dataset.itemId === itemId));
+
+  const item = ITEM_MAP[itemId];
+  if (item) {
+    const note = item.note ? `<br>${item.note}` : '';
+    document.getElementById('selectedInfo').innerHTML =
+      `<div class="si-name">${item.emoji} ${item.name}</div>
+       <div class="si-tip">Size: ${item.w}×${item.h} tiles${note}<br>Click farm to place · Right-click removes</div>`;
+    if (currentTool !== 'place') setTool('place');
+  }
+  render();
+}
+
+function filterItems(q) {
+  q = q.toLowerCase().trim();
+  CATEGORIES.forEach(cat => {
+    const list = document.getElementById(`cat-${cat.id}`);
+    const header = list.previousElementSibling;
+    const arrow = header.querySelector('.category-arrow');
+    let any = false;
+
+    list.querySelectorAll('.item-btn').forEach(btn => {
+      const show = !q || btn.dataset.search.includes(q);
+      btn.style.display = show ? '' : 'none';
+      if (show) any = true;
+    });
+
+    header.style.display = any ? '' : 'none';
+    if (q && any) {
+      list.classList.remove('hidden');
+      arrow.classList.add('open');
+    }
+    if (!q) {
+      list.style.display = '';
+      header.style.display = '';
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CLEAR / EXPORT / IMPORT
+// ═══════════════════════════════════════════════════════════════════
+function clearFarm() {
+  if (!confirm('Clear all placed items? This cannot be undone.')) return;
+  farmItems = {};
+  nextIid   = 0;
+  clearOccupancy();
+  render();
+}
+
+function exportLayout() {
+  const data = JSON.stringify({ version: 2, items: Object.values(farmItems) }, null, 2);
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([data], { type: 'application/json' })),
+    download: 'farm-layout.json',
+  });
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importLayout() {
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.items) throw new Error();
+        farmItems = {};
+        nextIid   = 0;
+        clearOccupancy();
+        data.items.forEach(pi => {
+          const item = ITEM_MAP[pi.id];
+          if (!item) return;
+          const iid = nextIid++;
+          farmItems[iid] = { id: pi.id, x: pi.x, y: pi.y };
+          for (let dy = 0; dy < item.h; dy++)
+            for (let dx = 0; dx < item.w; dx++) {
+              const cx = pi.x+dx, cy = pi.y+dy;
+              if (cy >= 0 && cy < FARM_H && cx >= 0 && cx < FARM_W)
+                occupancy[cy][cx] = iid;
+            }
+        });
+        render();
+      } catch { alert('Invalid layout file.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+buildSidebar();
+resizeCanvas();
+resetView();
+window.addEventListener('resize', resizeCanvas);
+</script>
+</body>
+</html>
