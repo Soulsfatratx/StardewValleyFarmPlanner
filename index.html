@@ -1067,7 +1067,9 @@ const ctx        = canvas.getContext('2d');
 const canvasArea = document.getElementById('canvasArea');
 let tileSize=12, offsetX=0, offsetY=0;
 let selectedId=null, hoveredTile=null, currentTool='place';
-let isPainting=false, isPanning=false, panStart=null;
+let isPanning=false, panStart=null;
+// Drag-box placement state
+let placeDragStart=null, placeDragEnd=null, isPlaceDragging=false;
 
 function resizeCanvas() { canvas.width=canvasArea.clientWidth; canvas.height=canvasArea.clientHeight; render(); }
 function tileToScreen(tx,ty) { return {sx:Math.floor(offsetX+tx*tileSize), sy:Math.floor(offsetY+ty*tileSize)}; }
@@ -1190,21 +1192,48 @@ function render() {
     }
   }
 
-  // Place hover preview
-  if (hoveredTile && currentTool==='place' && selectedId) {
-    const item=ITEM_MAP[selectedId]; if (item) {
-      const {sx,sy}=tileToScreen(hoveredTile.tx,hoveredTile.ty);
-      const pw=item.w*tileSize, ph=item.h*tileSize;
-      const ok=canPlaceAt(hoveredTile.tx,hoveredTile.ty,item);
-      ctx.globalAlpha=0.65;
-      if (!drawSprite(item.id, sx, sy, pw, ph)) {
-        ctx.fillStyle=ok?item.color:'#e03030'; ctx.fillRect(sx,sy,pw,ph);
+  // Place drag-box or hover preview
+  if (currentTool==='place' && selectedId) {
+    const item=ITEM_MAP[selectedId];
+    if (item) {
+      if (isPlaceDragging && placeDragStart) {
+        const end=placeDragEnd||placeDragStart;
+        const rx1=Math.min(placeDragStart.tx,end.tx), ry1=Math.min(placeDragStart.ty,end.ty);
+        const rx2=Math.max(placeDragStart.tx,end.tx), ry2=Math.max(placeDragStart.ty,end.ty);
+        if (item.w===1&&item.h===1) {
+          for (let ty=ry1;ty<=ry2;ty++) for (let tx=rx1;tx<=rx2;tx++) {
+            const {sx:tsx,sy:tsy}=tileToScreen(tx,ty);
+            if (tsx+tileSize<0||tsx>W||tsy+tileSize<0||tsy>H) continue;
+            const onFarm=tx>=0&&tx<FARM_W&&ty>=0&&ty<FARM_H&&farmLayout[ty][tx]===T_FARM;
+            ctx.globalAlpha=0.65;
+            if (onFarm&&!drawSprite(item.id,tsx,tsy,tileSize,tileSize)) { ctx.fillStyle=item.color; ctx.fillRect(tsx,tsy,tileSize,tileSize); }
+            else if (!onFarm) { ctx.fillStyle='#e03030'; ctx.fillRect(tsx,tsy,tileSize,tileSize); }
+            ctx.globalAlpha=1;
+          }
+          const {sx:bsx,sy:bsy}=tileToScreen(rx1,ry1);
+          ctx.strokeStyle='rgba(255,255,255,0.72)'; ctx.lineWidth=2;
+          ctx.setLineDash([4,3]);
+          ctx.strokeRect(bsx,bsy,(rx2-rx1+1)*tileSize,(ry2-ry1+1)*tileSize);
+          ctx.setLineDash([]);
+        } else {
+          const {sx,sy}=tileToScreen(rx1,ry1);
+          const pw=item.w*tileSize, ph=item.h*tileSize;
+          const ok=canPlaceAt(rx1,ry1,item);
+          ctx.globalAlpha=0.65;
+          if (!drawSprite(item.id,sx,sy,pw,ph)) { ctx.fillStyle=ok?item.color:'#e03030'; ctx.fillRect(sx,sy,pw,ph); }
+          ctx.globalAlpha=1;
+          ctx.strokeStyle=ok?'#ffffff':'#ff3030'; ctx.lineWidth=2; ctx.strokeRect(sx,sy,pw,ph);
+        }
+      } else if (hoveredTile) {
+        const {sx,sy}=tileToScreen(hoveredTile.tx,hoveredTile.ty);
+        const pw=item.w*tileSize, ph=item.h*tileSize;
+        const ok=canPlaceAt(hoveredTile.tx,hoveredTile.ty,item);
+        ctx.globalAlpha=0.65;
+        if (!drawSprite(item.id,sx,sy,pw,ph)) { ctx.fillStyle=ok?item.color:'#e03030'; ctx.fillRect(sx,sy,pw,ph); }
+        ctx.globalAlpha=1;
+        ctx.strokeStyle=ok?'#ffffff':'#ff3030'; ctx.lineWidth=2; ctx.strokeRect(sx,sy,pw,ph);
+        if (!SD[item.id]&&tileSize>=6) drawEmoji(item.emoji,sx+pw/2,sy+ph/2,Math.min(pw*0.65,ph*0.65,30));
       }
-      ctx.globalAlpha=1;
-      ctx.strokeStyle=ok?'#ffffff':'#ff3030'; ctx.lineWidth=2;
-      ctx.strokeRect(sx,sy,pw,ph);
-      if (!SD[item.id] && tileSize>=6)
-        drawEmoji(item.emoji, sx+pw/2, sy+ph/2, Math.min(pw*0.65,ph*0.65,30));
     }
   }
 
@@ -1263,6 +1292,24 @@ function eraseAt(tx, ty) {
   const iid=occupancy[ty][tx];
   if (iid!==null&&iid!==undefined) { removeItemByIid(iid); render(); }
 }
+function placeInRect(rx1, ry1, rx2, ry2) {
+  if (!selectedId) return;
+  const item=ITEM_MAP[selectedId]; if (!item) return;
+  saveUndo();
+  if (item.w===1 && item.h===1) {
+    for (let ty=ry1; ty<=ry2; ty++) for (let tx=rx1; tx<=rx2; tx++) {
+      const ex=occupancy[ty]?.[tx];
+      if (ex!==null&&ex!==undefined) { const ei=ITEM_MAP[farmItems[ex]?.id]; if (ei&&ei.w===1&&ei.h===1) removeItemByIid(ex); }
+      if (canPlaceAt(tx,ty,item)) { const iid=nextIid++; farmItems[iid]={id:selectedId,x:tx,y:ty}; occupancy[ty][tx]=iid; }
+    }
+  } else {
+    if (canPlaceAt(rx1,ry1,item)) {
+      const iid=nextIid++; farmItems[iid]={id:selectedId,x:rx1,y:ry1};
+      for (let dy=0;dy<item.h;dy++) for (let dx=0;dx<item.w;dx++) occupancy[ry1+dy][rx1+dx]=iid;
+    }
+  }
+  updateCounter(); render();
+}
 
 // ═══════════════════════════════════════════════════════════════════
 // CURSOR TOOLTIP
@@ -1271,7 +1318,7 @@ const tooltip=document.getElementById('cursorTooltip');
 const ctIcon=document.getElementById('ctIcon'), ctName=document.getElementById('ctName'), ctSub=document.getElementById('ctSub');
 
 function updateTooltip(mx, my, inFarm) {
-  if (!inFarm||!selectedId||currentTool!=='place') { tooltip.style.display='none'; return; }
+  if (!inFarm||!selectedId||currentTool!=='place'||isPlaceDragging) { tooltip.style.display='none'; return; }
   const item=ITEM_MAP[selectedId]; if (!item) { tooltip.style.display='none'; return; }
   ctIcon.style.background=item.color; ctIcon.textContent=item.emoji;
   ctName.textContent=item.name;
@@ -1314,9 +1361,11 @@ canvas.addEventListener('mousemove', e => {
     render(); return;
   }
 
-  if (isPainting) {
-    if (currentTool==='place') placeItem(tx,ty);
-    else if (currentTool==='erase') { saveUndo(); eraseAt(tx,ty); updateCounter(); }
+  if (isPlaceDragging && currentTool==='place') {
+    placeDragEnd={tx,ty}; render(); return;
+  }
+  if (currentTool==='erase' && e.buttons===1) {
+    saveUndo(); eraseAt(tx,ty); updateCounter();
   }
   updateTooltip(sx,sy,inFarm);
   render();
@@ -1349,13 +1398,24 @@ canvas.addEventListener('mousedown', e => {
     render(); return;
   }
 
-  if (currentTool==='place') { placeItem(tx,ty); isPainting=true; }
-  else if (currentTool==='erase') { saveUndo(); eraseAt(tx,ty); updateCounter(); isPainting=true; }
+  if (currentTool==='place') {
+    placeDragStart={tx,ty}; placeDragEnd={tx,ty}; isPlaceDragging=true;
+  } else if (currentTool==='erase') { saveUndo(); eraseAt(tx,ty); updateCounter(); }
 });
 
 canvas.addEventListener('mouseup', e => {
   isPanning=false; panStart=null;
   canvas.style.cursor=currentTool==='pan'?'grab':'crosshair';
+
+  if (currentTool==='place' && isPlaceDragging && placeDragStart) {
+    const end=placeDragEnd||placeDragStart;
+    placeInRect(
+      Math.min(placeDragStart.tx,end.tx), Math.min(placeDragStart.ty,end.ty),
+      Math.max(placeDragStart.tx,end.tx), Math.max(placeDragStart.ty,end.ty)
+    );
+    isPlaceDragging=false; placeDragStart=null; placeDragEnd=null;
+    return;
+  }
 
   if (currentTool==='select') {
     if (selMode==='drawing') {
@@ -1366,17 +1426,20 @@ canvas.addEventListener('mouseup', e => {
       if (selIids.size) { badge.textContent=`${selIids.size} item${selIids.size>1?'s':''} selected · Del to erase · drag to move`; badge.style.display='block'; }
       else badge.style.display='none';
     } else if (selMode==='moving') {
-      applyMove();
-      selMode='selected';
-      updateCounter();
+      applyMove(); selMode='selected'; updateCounter();
     }
     render(); return;
   }
-  isPainting=false;
 });
 
 canvas.addEventListener('mouseleave', () => {
-  hoveredTile=null; isPainting=false; isPanning=false;
+  hoveredTile=null; isPanning=false;
+  if (isPlaceDragging&&placeDragStart) {
+    const end=placeDragEnd||placeDragStart;
+    placeInRect(Math.min(placeDragStart.tx,end.tx),Math.min(placeDragStart.ty,end.ty),
+      Math.max(placeDragStart.tx,end.tx),Math.max(placeDragStart.ty,end.ty));
+  }
+  isPlaceDragging=false; placeDragStart=null; placeDragEnd=null;
   tooltip.style.display='none'; render();
 });
 
