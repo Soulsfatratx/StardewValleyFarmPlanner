@@ -6,245 +6,216 @@
   <title>Stardew Valley Farm Designer</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Segoe UI', sans-serif;
-      background: #1a1f2e;
-      color: #e8d5b7;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      background: #1a1f2e; color: #e8d5b7;
+      display: flex; flex-direction: column; height: 100vh; overflow: hidden;
     }
-
     header {
-      background: #2d1b00;
-      border-bottom: 2px solid #8b6914;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
+      background: #2d1b00; border-bottom: 2px solid #8b6914;
+      padding: 6px 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
     }
-
-    header h1 {
-      font-size: 1.25rem;
-      color: #ffd700;
-      text-shadow: 1px 1px 0 #5a3d00;
-    }
-
-    .header-sub { color: #888; font-size: 0.78rem; }
-
-    .header-btns { margin-left: auto; display: flex; gap: 6px; }
-
+    header h1 { font-size: 1.1rem; color: #ffd700; text-shadow: 1px 1px 0 #5a3d00; }
+    .header-sub { color: #888; font-size: 0.72rem; }
+    .header-btns { margin-left: auto; display: flex; gap: 4px; align-items: center; }
     .btn {
-      padding: 5px 12px;
-      border-radius: 5px;
-      border: 1px solid #8b6914;
-      background: #3d2800;
-      color: #ffd700;
-      cursor: pointer;
-      font-size: 0.8rem;
-      transition: background 0.15s;
+      padding: 4px 10px; border-radius: 5px; border: 1px solid #8b6914;
+      background: #3d2800; color: #ffd700; cursor: pointer; font-size: 0.75rem;
+      transition: background 0.15s; white-space: nowrap;
     }
     .btn:hover { background: #5a3d00; }
+    .btn:disabled { opacity: 0.35; cursor: default; }
+    .btn-icon { padding: 4px 8px; }
 
     .workspace { display: flex; flex: 1; overflow: hidden; }
 
     /* ── Sidebar ── */
     .sidebar {
-      width: 240px;
-      background: #1e2435;
-      border-right: 2px solid #2e3550;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 230px; background: #1e2435; border-right: 2px solid #2e3550;
+      display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
     }
-
-    .sidebar-search { padding: 8px; border-bottom: 1px solid #2e3550; }
-
+    .sidebar-search { padding: 7px; border-bottom: 1px solid #2e3550; }
     .sidebar-search input {
-      width: 100%;
-      padding: 6px 10px;
-      border-radius: 5px;
-      border: 1px solid #3a4060;
-      background: #252d40;
-      color: #e8d5b7;
-      font-size: 0.82rem;
-      outline: none;
+      width: 100%; padding: 5px 9px; border-radius: 5px; border: 1px solid #3a4060;
+      background: #252d40; color: #e8d5b7; font-size: 0.8rem; outline: none;
     }
     .sidebar-search input:focus { border-color: #ffd700; }
     .sidebar-search input::placeholder { color: #556; }
-
     .sidebar-items { flex: 1; overflow-y: auto; padding: 4px; }
-
     .category-header {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 8px;
-      cursor: pointer;
-      border-radius: 5px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #ffd700;
-      user-select: none;
-      margin-top: 3px;
+      display: flex; align-items: center; gap: 5px; padding: 4px 7px;
+      cursor: pointer; border-radius: 5px; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px; color: #ffd700;
+      user-select: none; margin-top: 2px;
     }
     .category-header:hover { background: rgba(255,215,0,0.07); }
-
-    .category-arrow { transition: transform 0.2s; font-size: 0.6rem; }
+    .category-arrow { transition: transform 0.2s; font-size: 0.55rem; }
     .category-arrow.open { transform: rotate(90deg); }
-
     .category-items { padding-left: 2px; }
     .category-items.hidden { display: none; }
-
     .item-btn {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      width: 100%;
-      padding: 4px 8px;
-      border-radius: 4px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #b8a890;
-      cursor: pointer;
-      font-size: 0.8rem;
-      text-align: left;
+      display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 7px;
+      border-radius: 4px; border: 1px solid transparent; background: transparent;
+      color: #b8a890; cursor: pointer; font-size: 0.78rem; text-align: left;
       transition: all 0.12s;
     }
     .item-btn:hover { background: rgba(255,255,255,0.05); color: #e8d5b7; }
-    .item-btn.selected {
-      background: rgba(255,215,0,0.12);
-      color: #ffd700;
-      border-color: rgba(255,215,0,0.25);
-    }
-
+    .item-btn.selected { background: rgba(255,215,0,0.12); color: #ffd700; border-color: rgba(255,215,0,0.25); }
     .item-icon {
-      width: 18px; height: 18px;
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      flex-shrink: 0;
+      width: 17px; height: 17px; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; flex-shrink: 0;
     }
-
-    .item-size { margin-left: auto; font-size: 0.65rem; color: #667; flex-shrink: 0; }
-
-    .selected-info {
-      padding: 10px;
-      border-top: 1px solid #2e3550;
-      min-height: 72px;
+    .item-size { margin-left: auto; font-size: 0.62rem; color: #667; flex-shrink: 0; }
+    .selected-info { padding: 9px; border-top: 1px solid #2e3550; min-height: 82px; }
+    .si-preview { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+    .si-swatch {
+      width: 44px; height: 44px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.15);
     }
-    .si-name { font-weight: 700; color: #ffd700; font-size: 0.85rem; margin-bottom: 3px; }
-    .si-tip { color: #888; font-size: 0.72rem; line-height: 1.45; }
+    .si-name { font-weight: 700; color: #ffd700; font-size: 0.82rem; margin-bottom: 2px; }
+    .si-tip { color: #888; font-size: 0.70rem; line-height: 1.4; }
+    .si-examples { color: #667; font-size: 0.66rem; margin-top: 2px; line-height: 1.35; font-style: italic; }
+    .sidebar-items::-webkit-scrollbar { width: 4px; }
+    .sidebar-items::-webkit-scrollbar-thumb { background: #2e3550; border-radius: 2px; }
 
     /* ── Canvas area ── */
-    .canvas-area {
-      flex: 1;
-      overflow: hidden;
-      position: relative;
-      background: #0a0e16;
-    }
-
+    .canvas-area { flex: 1; overflow: hidden; position: relative; background: #0a0e16; }
     #farmCanvas { display: block; cursor: crosshair; }
 
-    .zoom-controls {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    /* ── Cursor tooltip ── */
+    .cursor-tooltip {
+      position: absolute; background: rgba(10,14,22,0.94);
+      border: 1px solid rgba(255,215,0,0.35); border-radius: 7px;
+      padding: 5px 9px 5px 6px; display: none; align-items: center; gap: 7px;
+      pointer-events: none; z-index: 200; box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+    }
+    .ct-icon {
+      width: 36px; height: 36px; border-radius: 5px; display: flex;
+      align-items: center; justify-content: center; font-size: 20px;
+      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .ct-name { color: #e8d5b7; font-size: 0.80rem; font-weight: 600; }
+    .ct-sub  { color: #667; font-size: 0.66rem; margin-top: 1px; }
+
+    /* ── Context menu ── */
+    .context-menu {
+      position: absolute; background: #1a2030; border: 1px solid #3a4560;
+      border-radius: 7px; padding: 4px 0; min-width: 172px; display: none;
+      z-index: 500; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+    .cm-label { font-size: 0.65rem; color: #556; padding: 4px 10px 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .cm-item {
+      display: flex; align-items: center; gap: 7px; padding: 5px 10px;
+      color: #c8b890; font-size: 0.78rem; cursor: pointer;
+    }
+    .cm-item:hover { background: rgba(255,215,0,0.10); color: #ffd700; }
+    .cm-swatch {
+      width: 20px; height: 20px; border-radius: 3px; display: flex;
+      align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+    }
+    .cm-sep { height: 1px; background: #2e3550; margin: 3px 0; }
+    .cm-erase { color: #e06060; }
+    .cm-erase:hover { background: rgba(224,60,60,0.12); color: #ff8080; }
+
+    /* ── Object counter ── */
+    .counter-panel {
+      position: absolute; top: 10px; right: 54px;
+      background: rgba(15,20,35,0.97); border: 1px solid #2e3550;
+      border-radius: 8px; padding: 0; display: none; flex-direction: column;
+      width: 200px; max-height: 320px; z-index: 300;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+    }
+    .cp-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-bottom: 1px solid #2e3550;
+      font-size: 0.75rem; font-weight: 700; color: #ffd700; flex-shrink: 0;
+    }
+    .cp-close {
+      background: none; border: none; color: #667; cursor: pointer;
+      font-size: 0.9rem; padding: 0 2px; line-height: 1;
+    }
+    .cp-close:hover { color: #ffd700; }
+    .cp-list { overflow-y: auto; padding: 4px 0; }
+    .cp-list::-webkit-scrollbar { width: 4px; }
+    .cp-list::-webkit-scrollbar-thumb { background: #2e3550; border-radius: 2px; }
+    .cp-cat { font-size: 0.65rem; color: #667; padding: 5px 10px 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .cp-row {
+      display: flex; align-items: center; gap: 7px;
+      padding: 3px 10px; font-size: 0.76rem;
+    }
+    .cp-icon {
+      width: 18px; height: 18px; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; flex-shrink: 0;
+    }
+    .cp-name { flex: 1; color: #b8a890; }
+    .cp-count {
+      background: rgba(255,215,0,0.15); color: #ffd700;
+      padding: 1px 6px; border-radius: 10px; font-size: 0.68rem; font-weight: 700;
+    }
+    .cp-empty { color: #445; font-size: 0.73rem; padding: 8px 10px; }
+
+    /* ── Selection info badge ── */
+    .sel-badge {
+      position: absolute; bottom: 44px; left: 14px;
+      background: rgba(0,0,0,0.65); color: #a0b8ff;
+      padding: 3px 9px; border-radius: 4px; font-size: 0.70rem;
+      pointer-events: none; display: none;
     }
 
+    /* ── Fixed overlays ── */
+    .zoom-controls {
+      position: absolute; bottom: 14px; right: 14px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
     .zoom-btn {
-      width: 30px; height: 30px;
-      border-radius: 5px;
-      border: 1px solid #2e3550;
-      background: rgba(20,26,40,0.92);
-      color: #c8b89a;
-      cursor: pointer;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 30px; height: 30px; border-radius: 5px; border: 1px solid #2e3550;
+      background: rgba(20,26,40,0.92); color: #c8b89a; cursor: pointer;
+      font-size: 1rem; display: flex; align-items: center; justify-content: center;
       transition: background 0.12s;
     }
     .zoom-btn:hover { background: rgba(50,60,90,0.92); }
     .zoom-btn.fit { font-size: 0.6rem; }
-
     .tool-bar {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      gap: 5px;
+      position: absolute; top: 10px; right: 10px; display: flex; gap: 4px;
     }
-
     .tool-btn {
-      padding: 4px 11px;
-      border-radius: 4px;
-      border: 1px solid #2e3550;
-      background: rgba(20,26,40,0.9);
-      color: #c8b89a;
-      cursor: pointer;
-      font-size: 0.75rem;
-      transition: all 0.12s;
+      padding: 4px 10px; border-radius: 4px; border: 1px solid #2e3550;
+      background: rgba(20,26,40,0.9); color: #c8b89a; cursor: pointer;
+      font-size: 0.73rem; transition: all 0.12s;
     }
-    .tool-btn.active {
-      background: rgba(255,215,0,0.12);
-      border-color: rgba(255,215,0,0.4);
-      color: #ffd700;
-    }
-
+    .tool-btn.active { background: rgba(255,215,0,0.12); border-color: rgba(255,215,0,0.4); color: #ffd700; }
     .coords-display {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: rgba(0,0,0,0.65);
-      color: #8a9aaa;
-      padding: 3px 9px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-family: monospace;
-      pointer-events: none;
+      position: absolute; bottom: 14px; left: 14px;
+      background: rgba(0,0,0,0.65); color: #8a9aaa;
+      padding: 3px 9px; border-radius: 4px; font-size: 0.70rem;
+      font-family: monospace; pointer-events: none;
     }
-
     .legend {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0,0,0,0.65);
-      border-radius: 5px;
-      padding: 6px 9px;
-      font-size: 0.68rem;
-      color: #8a9aaa;
-      pointer-events: none;
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.65); border-radius: 5px;
+      padding: 5px 8px; font-size: 0.66rem; color: #8a9aaa; pointer-events: none;
     }
     .legend-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
     .legend-row:last-child { margin-bottom: 0; }
-    .legend-swatch { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
-
-    .sidebar-items::-webkit-scrollbar { width: 4px; }
-    .sidebar-items::-webkit-scrollbar-thumb { background: #2e3550; border-radius: 2px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
   </style>
 </head>
 <body>
 
 <header>
-  <span style="font-size:1.4rem">🌱</span>
-  <h1>Stardew Valley Farm Designer</h1>
-  <span class="header-sub">Standard Farm · 80×65 tiles</span>
+  <span style="font-size:1.3rem">🌱</span>
+  <h1>Stardew Farm Designer</h1>
+  <span class="header-sub">Standard · 80×65</span>
   <div class="header-btns">
+    <button class="btn btn-icon" id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)" disabled>↩</button>
+    <button class="btn btn-icon" id="redoBtn" onclick="redo()" title="Redo (Ctrl+Y)" disabled>↪</button>
+    <button class="btn btn-icon" onclick="toggleCounter()" title="Object counter">📊</button>
     <button class="btn" onclick="clearFarm()">🗑 Clear</button>
-    <button class="btn" onclick="exportLayout()">💾 Export</button>
-    <button class="btn" onclick="importLayout()">📂 Import</button>
+    <button class="btn" onclick="exportLayout()">💾</button>
+    <button class="btn" onclick="importLayout()">📂</button>
   </div>
 </header>
 
@@ -255,22 +226,49 @@
     </div>
     <div class="sidebar-items" id="sidebarItems"></div>
     <div class="selected-info" id="selectedInfo">
-      <div style="color:#445;font-size:0.75rem">Select an item, then click the<br>farm to place it. Right-click removes.</div>
+      <div style="color:#445;font-size:0.73rem">Select an item, then click the<br>farm to place it.</div>
     </div>
   </div>
 
   <div class="canvas-area" id="canvasArea">
     <canvas id="farmCanvas"></canvas>
 
+    <!-- Cursor tooltip -->
+    <div class="cursor-tooltip" id="cursorTooltip">
+      <div class="ct-icon" id="ctIcon"></div>
+      <div><div class="ct-name" id="ctName"></div><div class="ct-sub" id="ctSub"></div></div>
+    </div>
+
+    <!-- Context menu -->
+    <div id="contextMenu" class="context-menu">
+      <div class="cm-label">Recent</div>
+      <div id="cmRecent"></div>
+      <div class="cm-sep"></div>
+      <div class="cm-item cm-erase" id="cmErase">🗑 Erase tile</div>
+    </div>
+
+    <!-- Object counter -->
+    <div id="counterPanel" class="counter-panel">
+      <div class="cp-header">
+        📊 Object Counter
+        <button class="cp-close" onclick="toggleCounter()">✕</button>
+      </div>
+      <div id="counterList" class="cp-list"></div>
+    </div>
+
+    <!-- Selection badge -->
+    <div class="sel-badge" id="selBadge"></div>
+
     <div class="legend">
       <div class="legend-row"><div class="legend-swatch" style="background:#3a6b23"></div>Farmable</div>
       <div class="legend-row"><div class="legend-swatch" style="background:#1c3a10"></div>Non-farmable</div>
-      <div class="legend-row"><div class="legend-swatch" style="background:#6b3d1e"></div>Fixed building</div>
+      <div class="legend-row"><div class="legend-swatch" style="background:#6b3d1e"></div>Building</div>
       <div class="legend-row"><div class="legend-swatch" style="background:#1a3854"></div>Water</div>
     </div>
 
     <div class="tool-bar">
       <button class="tool-btn active" id="toolPlace"  onclick="setTool('place')">Place [P]</button>
+      <button class="tool-btn"        id="toolSelect" onclick="setTool('select')">Select [S]</button>
       <button class="tool-btn"        id="toolErase"  onclick="setTool('erase')">Erase [E]</button>
       <button class="tool-btn"        id="toolPan"    onclick="setTool('pan')">Pan [Space]</button>
     </div>
@@ -291,604 +289,1172 @@
 // ═══════════════════════════════════════════════════════════════════
 const CATEGORIES = [
   {
-    id: 'spring', label: 'Crops — Spring', emoji: '🌸',
+    id: 'crops_spring', label: 'Spring Crops', emoji: '🌸',
     items: [
-      { id: 'parsnip',     name: 'Parsnip',     w:1, h:1, color:'#f4c842', emoji:'🥕' },
-      { id: 'potato',      name: 'Potato',      w:1, h:1, color:'#c49a50', emoji:'🥔' },
-      { id: 'cauliflower', name: 'Cauliflower', w:1, h:1, color:'#dde8d0', emoji:'🥦' },
-      { id: 'green_bean',  name: 'Green Bean',  w:1, h:1, color:'#4e8040', emoji:'🫘' },
-      { id: 'kale',        name: 'Kale',        w:1, h:1, color:'#3a6e30', emoji:'🥬' },
-      { id: 'garlic',      name: 'Garlic',      w:1, h:1, color:'#e0d8c0', emoji:'🧄' },
-      { id: 'coffee_bean', name: 'Coffee Bean', w:1, h:1, color:'#5c3d1e', emoji:'☕' },
-      { id: 'strawberry',  name: 'Strawberry',  w:1, h:1, color:'#e03030', emoji:'🍓' },
-      { id: 'rhubarb',     name: 'Rhubarb',     w:1, h:1, color:'#b83030', emoji:'🌿' },
-      { id: 'tulip',       name: 'Tulip',       w:1, h:1, color:'#e070a0', emoji:'🌷' },
-      { id: 'blue_jazz',   name: 'Blue Jazz',   w:1, h:1, color:'#6080d0', emoji:'🌸' },
+      { id:'crop_spring_once',   name:'Once Harvest',     w:1,h:1, color:'#8ec64e', emoji:'🌸', season:'Spring', harvestType:'once',   note:'Parsnip · Potato · Cauliflower · Garlic · Rhubarb · Tulip · Blue Jazz' },
+      { id:'crop_spring_repeat', name:'Repeating Harvest',w:1,h:1, color:'#e8609a', emoji:'🌸', season:'Spring', harvestType:'repeat', note:'Green Bean · Coffee Bean · Strawberry · Kale' },
     ]
   },
   {
-    id: 'summer', label: 'Crops — Summer', emoji: '☀️',
+    id: 'crops_summer', label: 'Summer Crops', emoji: '☀️',
     items: [
-      { id: 'melon',        name: 'Melon',        w:1, h:1, color:'#70b040', emoji:'🍈' },
-      { id: 'tomato',       name: 'Tomato',       w:1, h:1, color:'#d82818', emoji:'🍅' },
-      { id: 'blueberry',    name: 'Blueberry',    w:1, h:1, color:'#4050b0', emoji:'🫐' },
-      { id: 'hot_pepper',   name: 'Hot Pepper',   w:1, h:1, color:'#d85010', emoji:'🌶' },
-      { id: 'starfruit',    name: 'Starfruit',    w:1, h:1, color:'#e8d818', emoji:'⭐' },
-      { id: 'corn',         name: 'Corn',         w:1, h:1, color:'#e8c030', emoji:'🌽' },
-      { id: 'hops',         name: 'Hops',         w:1, h:1, color:'#78a030', emoji:'🌿' },
-      { id: 'sunflower',    name: 'Sunflower',    w:1, h:1, color:'#e8a018', emoji:'🌻' },
-      { id: 'radish',       name: 'Radish',       w:1, h:1, color:'#d85090', emoji:'🔴' },
-      { id: 'red_cabbage',  name: 'Red Cabbage',  w:1, h:1, color:'#702890', emoji:'🥬' },
-      { id: 'wheat',        name: 'Wheat',        w:1, h:1, color:'#c8a030', emoji:'🌾' },
-      { id: 'summer_spangle',name:'Summer Spangle',w:1,h:1, color:'#e07820', emoji:'🌼' },
+      { id:'crop_summer_once',   name:'Once Harvest',     w:1,h:1, color:'#e8c830', emoji:'☀️', season:'Summer', harvestType:'once',   note:'Melon · Radish · Red Cabbage · Starfruit · Wheat' },
+      { id:'crop_summer_repeat', name:'Repeating Harvest',w:1,h:1, color:'#d84010', emoji:'☀️', season:'Summer', harvestType:'repeat', note:'Tomato · Blueberry · Hot Pepper · Corn · Hops · Sunflower' },
     ]
   },
   {
-    id: 'fall', label: 'Crops — Fall', emoji: '🍂',
+    id: 'crops_fall', label: 'Fall Crops', emoji: '🍂',
     items: [
-      { id: 'pumpkin',       name: 'Pumpkin',       w:1, h:1, color:'#d86010', emoji:'🎃' },
-      { id: 'yam',           name: 'Yam',           w:1, h:1, color:'#8050b0', emoji:'🍠' },
-      { id: 'bok_choy',      name: 'Bok Choy',      w:1, h:1, color:'#40a040', emoji:'🥬' },
-      { id: 'amaranth',      name: 'Amaranth',      w:1, h:1, color:'#782890', emoji:'💜' },
-      { id: 'grape',         name: 'Grape',         w:1, h:1, color:'#6030a0', emoji:'🍇' },
-      { id: 'cranberry',     name: 'Cranberry',     w:1, h:1, color:'#b02030', emoji:'🔴' },
-      { id: 'artichoke',     name: 'Artichoke',     w:1, h:1, color:'#506830', emoji:'🌿' },
-      { id: 'beet',          name: 'Beet',          w:1, h:1, color:'#901840', emoji:'🟣' },
-      { id: 'sweet_gem_berry',name:'Sweet Gem Berry',w:1,h:1, color:'#d84090', emoji:'💎' },
-      { id: 'fairy_rose',    name: 'Fairy Rose',    w:1, h:1, color:'#e058a0', emoji:'🌹' },
-      { id: 'eggplant',      name: 'Eggplant',      w:1, h:1, color:'#602888', emoji:'🍆' },
+      { id:'crop_fall_once',   name:'Once Harvest',     w:1,h:1, color:'#c86810', emoji:'🍂', season:'Fall', harvestType:'once',   note:'Pumpkin · Yam · Bok Choy · Amaranth · Artichoke · Beet' },
+      { id:'crop_fall_repeat', name:'Repeating Harvest',w:1,h:1, color:'#8020b0', emoji:'🍂', season:'Fall', harvestType:'repeat', note:'Grape · Cranberry · Eggplant · Sweet Gem Berry' },
     ]
   },
   {
-    id: 'special', label: 'Crops — Special', emoji: '✨',
+    id: 'crops_special', label: 'Special / Greenhouse', emoji: '✨',
     items: [
-      { id: 'ancient_fruit', name: 'Ancient Fruit', w:1, h:1, color:'#b060c8', emoji:'🌸' },
-      { id: 'cactus_fruit',  name: 'Cactus Fruit',  w:1, h:1, color:'#38902a', emoji:'🌵' },
+      { id:'crop_ancient', name:'Ancient Fruit', w:1,h:1, color:'#b060c8', emoji:'✨', season:'All', harvestType:'repeat', note:'Greenhouse / Island · repeating every 7d' },
+      { id:'crop_cactus',  name:'Cactus Fruit',  w:1,h:1, color:'#38902a', emoji:'🌵', season:'All', harvestType:'once',   note:'Greenhouse / Desert only' },
     ]
   },
   {
     id: 'fruit_trees', label: 'Fruit Trees', emoji: '🌳',
-    note: 'Needs 3×3 clear space',
     items: [
-      { id: 'apple_tree',       name: 'Apple Tree',       w:3, h:3, color:'#c03838', emoji:'🍎' },
-      { id: 'apricot_tree',     name: 'Apricot Tree',     w:3, h:3, color:'#e09010', emoji:'🍑' },
-      { id: 'cherry_tree',      name: 'Cherry Tree',      w:3, h:3, color:'#d83050', emoji:'🍒' },
-      { id: 'orange_tree',      name: 'Orange Tree',      w:3, h:3, color:'#e06010', emoji:'🍊' },
-      { id: 'peach_tree',       name: 'Peach Tree',       w:3, h:3, color:'#e89870', emoji:'🍑' },
-      { id: 'pomegranate_tree', name: 'Pomegranate Tree', w:3, h:3, color:'#b02838', emoji:'🍎' },
-      { id: 'banana_tree',      name: 'Banana Tree',      w:3, h:3, color:'#e8c810', emoji:'🍌' },
-      { id: 'mango_tree',       name: 'Mango Tree',       w:3, h:3, color:'#e08018', emoji:'🥭' },
+      { id:'apple_tree',       name:'Apple Tree',       w:3,h:3, color:'#c03838', emoji:'🍎' },
+      { id:'apricot_tree',     name:'Apricot Tree',     w:3,h:3, color:'#e09010', emoji:'🍑' },
+      { id:'cherry_tree',      name:'Cherry Tree',      w:3,h:3, color:'#d83050', emoji:'🍒' },
+      { id:'orange_tree',      name:'Orange Tree',      w:3,h:3, color:'#e06010', emoji:'🍊' },
+      { id:'peach_tree',       name:'Peach Tree',       w:3,h:3, color:'#e89870', emoji:'🍑' },
+      { id:'pomegranate_tree', name:'Pomegranate Tree', w:3,h:3, color:'#b02838', emoji:'🍎' },
+      { id:'banana_tree',      name:'Banana Tree',      w:3,h:3, color:'#e8c810', emoji:'🍌' },
+      { id:'mango_tree',       name:'Mango Tree',       w:3,h:3, color:'#e08018', emoji:'🥭' },
     ]
   },
   {
     id: 'trees', label: 'Trees', emoji: '🌲',
     items: [
-      { id: 'maple_tree',    name: 'Maple Tree',    w:1, h:1, color:'#b86018', emoji:'🍁' },
-      { id: 'oak_tree',      name: 'Oak Tree',      w:1, h:1, color:'#508028', emoji:'🌳' },
-      { id: 'pine_tree',     name: 'Pine Tree',     w:1, h:1, color:'#187838', emoji:'🌲' },
-      { id: 'mahogany_tree', name: 'Mahogany Tree', w:1, h:1, color:'#602818', emoji:'🌳' },
-      { id: 'mushroom_tree', name: 'Mushroom Tree', w:1, h:1, color:'#906050', emoji:'🍄' },
+      { id:'maple_tree',    name:'Maple Tree',    w:1,h:1, color:'#b86018', emoji:'🍁' },
+      { id:'oak_tree',      name:'Oak Tree',      w:1,h:1, color:'#508028', emoji:'🌳' },
+      { id:'pine_tree',     name:'Pine Tree',     w:1,h:1, color:'#187838', emoji:'🌲' },
+      { id:'mahogany_tree', name:'Mahogany Tree', w:1,h:1, color:'#602818', emoji:'🌳' },
+      { id:'mushroom_tree', name:'Mushroom Tree', w:1,h:1, color:'#906050', emoji:'🍄' },
     ]
   },
   {
     id: 'buildings', label: 'Farm Buildings', emoji: '🏠',
     items: [
-      { id: 'coop',         name: 'Coop',         w:6,  h:3, color:'#b08050', emoji:'🐔' },
-      { id: 'big_coop',     name: 'Big Coop',     w:6,  h:3, color:'#b88858', emoji:'🐔' },
-      { id: 'deluxe_coop',  name: 'Deluxe Coop',  w:6,  h:3, color:'#c09060', emoji:'🐔' },
-      { id: 'barn',         name: 'Barn',         w:7,  h:4, color:'#983030', emoji:'🐄' },
-      { id: 'big_barn',     name: 'Big Barn',     w:7,  h:4, color:'#a03838', emoji:'🐄' },
-      { id: 'deluxe_barn',  name: 'Deluxe Barn',  w:7,  h:4, color:'#a84040', emoji:'🐄' },
-      { id: 'slime_hutch',  name: 'Slime Hutch',  w:11, h:6, color:'#488838', emoji:'🟢' },
-      { id: 'fish_pond',    name: 'Fish Pond',    w:5,  h:5, color:'#1858a0', emoji:'🐟' },
-      { id: 'well',         name: 'Well',         w:3,  h:3, color:'#788898', emoji:'💧' },
-      { id: 'silo',         name: 'Silo',         w:3,  h:3, color:'#b0a870', emoji:'🌾' },
-      { id: 'mill',         name: 'Mill',         w:4,  h:2, color:'#b89050', emoji:'⚙️' },
-      { id: 'shed',         name: 'Shed',         w:7,  h:3, color:'#906030', emoji:'🏚' },
-      { id: 'big_shed',     name: 'Big Shed',     w:7,  h:3, color:'#a07040', emoji:'🏚' },
-      { id: 'greenhouse',   name: 'Greenhouse',   w:7,  h:6, color:'#389038', emoji:'🏡' },
-      { id: 'junimo_hut',   name: 'Junimo Hut',   w:3,  h:2, color:'#80d890', emoji:'💚' },
-      { id: 'cabin',        name: 'Cabin',        w:5,  h:3, color:'#90b0c0', emoji:'🏠' },
+      { id:'coop',         name:'Coop',         w:6, h:3, color:'#b08050', emoji:'🐔' },
+      { id:'big_coop',     name:'Big Coop',     w:6, h:3, color:'#b88858', emoji:'🐔' },
+      { id:'deluxe_coop',  name:'Deluxe Coop',  w:6, h:3, color:'#c09060', emoji:'🐔' },
+      { id:'barn',         name:'Barn',         w:7, h:4, color:'#983020', emoji:'🐄' },
+      { id:'big_barn',     name:'Big Barn',     w:7, h:4, color:'#a03828', emoji:'🐄' },
+      { id:'deluxe_barn',  name:'Deluxe Barn',  w:7, h:4, color:'#a84030', emoji:'🐄' },
+      { id:'slime_hutch',  name:'Slime Hutch',  w:11,h:6, color:'#488838', emoji:'🟢' },
+      { id:'fish_pond',    name:'Fish Pond',    w:5, h:5, color:'#1858a0', emoji:'🐟' },
+      { id:'well',         name:'Well',         w:3, h:3, color:'#788898', emoji:'💧' },
+      { id:'silo',         name:'Silo',         w:3, h:3, color:'#b0a870', emoji:'🌾' },
+      { id:'mill',         name:'Mill',         w:4, h:2, color:'#b89050', emoji:'⚙️' },
+      { id:'shed',         name:'Shed',         w:7, h:3, color:'#906030', emoji:'🏚' },
+      { id:'big_shed',     name:'Big Shed',     w:7, h:3, color:'#a07040', emoji:'🏚' },
+      { id:'greenhouse',   name:'Greenhouse',   w:7, h:6, color:'#389038', emoji:'🏡' },
+      { id:'junimo_hut',   name:'Junimo Hut',   w:3, h:2, color:'#80d890', emoji:'💚' },
+      { id:'cabin',        name:'Cabin',        w:5, h:3, color:'#90b0c0', emoji:'🏠' },
     ]
   },
   {
     id: 'equipment', label: 'Artisan Equipment', emoji: '⚙️',
     items: [
-      { id: 'keg',                name: 'Keg',                w:2, h:1, color:'#7a5a14', emoji:'🪣' },
-      { id: 'preserves_jar',      name: 'Preserves Jar',      w:2, h:1, color:'#b07840', emoji:'🫙' },
-      { id: 'cheese_press',       name: 'Cheese Press',       w:2, h:1, color:'#e0c040', emoji:'🧀' },
-      { id: 'loom',               name: 'Loom',               w:2, h:1, color:'#c8c8b0', emoji:'🪡' },
-      { id: 'mayonnaise_machine', name: 'Mayonnaise Machine', w:2, h:1, color:'#e8e0a0', emoji:'🥚' },
-      { id: 'oil_maker',          name: 'Oil Maker',          w:2, h:1, color:'#c8a030', emoji:'🫙' },
-      { id: 'bee_house',          name: 'Bee House',          w:1, h:1, color:'#e8b820', emoji:'🐝' },
-      { id: 'furnace',            name: 'Furnace',            w:2, h:1, color:'#b83010', emoji:'🔥' },
-      { id: 'recycling_machine',  name: 'Recycling Machine',  w:2, h:1, color:'#307870', emoji:'♻️' },
-      { id: 'bone_mill',          name: 'Bone Mill',          w:2, h:1, color:'#d8c8b0', emoji:'🦴' },
-      { id: 'charcoal_kiln',      name: 'Charcoal Kiln',      w:2, h:1, color:'#383838', emoji:'⬛' },
-      { id: 'crystalarium',       name: 'Crystalarium',       w:1, h:1, color:'#70b8e0', emoji:'💎' },
-      { id: 'geode_crusher',      name: 'Geode Crusher',      w:2, h:1, color:'#987050', emoji:'🪨' },
-      { id: 'seed_maker',         name: 'Seed Maker',         w:2, h:1, color:'#509830', emoji:'🌱' },
-      { id: 'solar_panel',        name: 'Solar Panel',        w:3, h:3, color:'#b8c848', emoji:'☀️' },
-      { id: 'mushroom_log',       name: 'Mushroom Log',       w:1, h:1, color:'#804820', emoji:'🍄' },
-      { id: 'fish_smoker',        name: 'Fish Smoker',        w:2, h:1, color:'#484038', emoji:'🐟' },
-      { id: 'dehydrator',         name: 'Dehydrator',         w:2, h:1, color:'#c09868', emoji:'🌀' },
+      { id:'keg',                name:'Keg',                w:2,h:1, color:'#7a5a14', emoji:'🪣' },
+      { id:'preserves_jar',      name:'Preserves Jar',      w:2,h:1, color:'#b07840', emoji:'🫙' },
+      { id:'cheese_press',       name:'Cheese Press',       w:2,h:1, color:'#e0c040', emoji:'🧀' },
+      { id:'loom',               name:'Loom',               w:2,h:1, color:'#c8c8b0', emoji:'🪡' },
+      { id:'mayonnaise_machine', name:'Mayonnaise Machine', w:2,h:1, color:'#e8e0a0', emoji:'🥚' },
+      { id:'oil_maker',          name:'Oil Maker',          w:2,h:1, color:'#c8a030', emoji:'🫙' },
+      { id:'bee_house',          name:'Bee House',          w:1,h:1, color:'#e8b820', emoji:'🐝' },
+      { id:'furnace',            name:'Furnace',            w:2,h:1, color:'#b83010', emoji:'🔥' },
+      { id:'recycling_machine',  name:'Recycling Machine',  w:2,h:1, color:'#307870', emoji:'♻️' },
+      { id:'bone_mill',          name:'Bone Mill',          w:2,h:1, color:'#d8c8b0', emoji:'🦴' },
+      { id:'charcoal_kiln',      name:'Charcoal Kiln',      w:2,h:1, color:'#383838', emoji:'⬛' },
+      { id:'crystalarium',       name:'Crystalarium',       w:1,h:1, color:'#70b8e0', emoji:'💎' },
+      { id:'geode_crusher',      name:'Geode Crusher',      w:2,h:1, color:'#987050', emoji:'🪨' },
+      { id:'seed_maker',         name:'Seed Maker',         w:2,h:1, color:'#509830', emoji:'🌱' },
+      { id:'solar_panel',        name:'Solar Panel',        w:3,h:3, color:'#b8c848', emoji:'☀️' },
+      { id:'mushroom_log',       name:'Mushroom Log',       w:1,h:1, color:'#804820', emoji:'🍄' },
+      { id:'fish_smoker',        name:'Fish Smoker',        w:2,h:1, color:'#484038', emoji:'🐟' },
+      { id:'dehydrator',         name:'Dehydrator',         w:2,h:1, color:'#c09868', emoji:'🌀' },
     ]
   },
   {
     id: 'sprinklers', label: 'Sprinklers', emoji: '💧',
     items: [
-      { id: 'sprinkler',         name: 'Sprinkler',         w:1, h:1, color:'#3878b8', emoji:'💧', note:'Waters 4 adjacent tiles' },
-      { id: 'quality_sprinkler', name: 'Quality Sprinkler', w:1, h:1, color:'#28a0d8', emoji:'💦', note:'Waters 8 surrounding tiles' },
-      { id: 'iridium_sprinkler', name: 'Iridium Sprinkler', w:1, h:1, color:'#9050d8', emoji:'✨', note:'Waters 24 surrounding tiles' },
+      { id:'sprinkler',         name:'Sprinkler',         w:1,h:1, color:'#3878b8', emoji:'💧', note:'Waters 4 adjacent tiles' },
+      { id:'quality_sprinkler', name:'Quality Sprinkler', w:1,h:1, color:'#28a0d8', emoji:'💦', note:'Waters 8 surrounding tiles' },
+      { id:'iridium_sprinkler', name:'Iridium Sprinkler', w:1,h:1, color:'#9050d8', emoji:'✨', note:'Waters 24 surrounding tiles' },
     ]
   },
   {
     id: 'flooring', label: 'Flooring', emoji: '🟫',
     items: [
-      { id: 'wood_floor',         name: 'Wood Floor',         w:1, h:1, color:'#b88040', emoji:'🟫' },
-      { id: 'stone_floor',        name: 'Stone Floor',        w:1, h:1, color:'#888880', emoji:'⬜' },
-      { id: 'brick_floor',        name: 'Brick Floor',        w:1, h:1, color:'#984030', emoji:'🟥' },
-      { id: 'plank_floor',        name: 'Plank Floor',        w:1, h:1, color:'#a87850', emoji:'🟫' },
-      { id: 'crystal_floor',      name: 'Crystal Floor',      w:1, h:1, color:'#70c8e8', emoji:'💠' },
-      { id: 'rustic_plank_floor', name: 'Rustic Plank Floor', w:1, h:1, color:'#805838', emoji:'🟫' },
-      { id: 'stone_walkway',      name: 'Stone Walkway',      w:1, h:1, color:'#989890', emoji:'⬜' },
+      { id:'wood_floor',         name:'Wood Floor',         w:1,h:1, color:'#b88040', emoji:'🟫' },
+      { id:'stone_floor',        name:'Stone Floor',        w:1,h:1, color:'#888880', emoji:'⬜' },
+      { id:'brick_floor',        name:'Brick Floor',        w:1,h:1, color:'#984030', emoji:'🟥' },
+      { id:'plank_floor',        name:'Plank Floor',        w:1,h:1, color:'#a87850', emoji:'🟫' },
+      { id:'crystal_floor',      name:'Crystal Floor',      w:1,h:1, color:'#70c8e8', emoji:'💠' },
+      { id:'rustic_plank_floor', name:'Rustic Plank Floor', w:1,h:1, color:'#805838', emoji:'🟫' },
+      { id:'stone_walkway',      name:'Stone Walkway',      w:1,h:1, color:'#989890', emoji:'⬜' },
     ]
   },
   {
     id: 'paths', label: 'Paths', emoji: '🛤',
     items: [
-      { id: 'gravel_path',      name: 'Gravel Path',      w:1, h:1, color:'#989870', emoji:'⬜' },
-      { id: 'wood_path',        name: 'Wood Path',        w:1, h:1, color:'#b89848', emoji:'🟫' },
-      { id: 'crystal_path',     name: 'Crystal Path',     w:1, h:1, color:'#50c8e0', emoji:'💠' },
-      { id: 'cobblestone_path', name: 'Cobblestone Path', w:1, h:1, color:'#787868', emoji:'⬜' },
-      { id: 'steppingstone',    name: 'Steppingstone',    w:1, h:1, color:'#888878', emoji:'🪨' },
+      { id:'gravel_path',      name:'Gravel Path',      w:1,h:1, color:'#989870', emoji:'⬜' },
+      { id:'wood_path',        name:'Wood Path',        w:1,h:1, color:'#b89848', emoji:'🟫' },
+      { id:'crystal_path',     name:'Crystal Path',     w:1,h:1, color:'#50c8e0', emoji:'💠' },
+      { id:'cobblestone_path', name:'Cobblestone Path', w:1,h:1, color:'#787868', emoji:'⬜' },
+      { id:'steppingstone',    name:'Steppingstone',    w:1,h:1, color:'#888878', emoji:'🪨' },
     ]
   },
   {
     id: 'fences', label: 'Fences & Gates', emoji: '🪵',
     items: [
-      { id: 'wood_fence',     name: 'Wood Fence',     w:1, h:1, color:'#b89050', emoji:'🪵' },
-      { id: 'stone_fence',    name: 'Stone Fence',    w:1, h:1, color:'#888878', emoji:'🪨' },
-      { id: 'iron_fence',     name: 'Iron Fence',     w:1, h:1, color:'#9898a8', emoji:'⬜' },
-      { id: 'hardwood_fence', name: 'Hardwood Fence', w:1, h:1, color:'#604018', emoji:'🪵' },
-      { id: 'gate',           name: 'Gate',           w:1, h:1, color:'#805828', emoji:'🚪' },
+      { id:'wood_fence',     name:'Wood Fence',     w:1,h:1, color:'#b89050', emoji:'🪵' },
+      { id:'stone_fence',    name:'Stone Fence',    w:1,h:1, color:'#888878', emoji:'🪨' },
+      { id:'iron_fence',     name:'Iron Fence',     w:1,h:1, color:'#9898a8', emoji:'⬜' },
+      { id:'hardwood_fence', name:'Hardwood Fence', w:1,h:1, color:'#604018', emoji:'🪵' },
+      { id:'gate',           name:'Gate',           w:1,h:1, color:'#805828', emoji:'🚪' },
     ]
   },
   {
     id: 'decorations', label: 'Decorations & Other', emoji: '🌟',
     items: [
-      { id: 'scarecrow',         name: 'Scarecrow',         w:1, h:1, color:'#b87820', emoji:'🧟', note:'8-tile radius protection' },
-      { id: 'deluxe_scarecrow',  name: 'Deluxe Scarecrow',  w:1, h:1, color:'#c88830', emoji:'🧟', note:'16-tile radius protection' },
-      { id: 'garden_pot',        name: 'Garden Pot',        w:1, h:1, color:'#b08858', emoji:'🪴' },
-      { id: 'jack_o_lantern',    name: "Jack-O-Lantern",    w:1, h:1, color:'#d87010', emoji:'🎃' },
-      { id: 'lightning_rod',     name: 'Lightning Rod',     w:1, h:1, color:'#c8c840', emoji:'⚡' },
-      { id: 'chest',             name: 'Chest',             w:1, h:1, color:'#b07030', emoji:'📦' },
-      { id: 'stone_chest',       name: 'Stone Chest',       w:1, h:1, color:'#888880', emoji:'📦' },
-      { id: 'campfire',          name: 'Campfire',          w:1, h:1, color:'#d05010', emoji:'🔥' },
-      { id: 'mini_fridge',       name: 'Mini-Fridge',       w:1, h:1, color:'#c8d8e8', emoji:'❄️' },
-      { id: 'mini_shipping_bin', name: 'Mini Shipping Bin', w:1, h:1, color:'#b09050', emoji:'📫' },
+      { id:'scarecrow',         name:'Scarecrow',         w:1,h:1, color:'#b87820', emoji:'🧟', note:'8-tile radius protection' },
+      { id:'deluxe_scarecrow',  name:'Deluxe Scarecrow',  w:1,h:1, color:'#c88830', emoji:'🧟', note:'16-tile radius protection' },
+      { id:'garden_pot',        name:'Garden Pot',        w:1,h:1, color:'#b08858', emoji:'🪴' },
+      { id:'jack_o_lantern',    name:'Jack-O-Lantern',    w:1,h:1, color:'#d87010', emoji:'🎃' },
+      { id:'lightning_rod',     name:'Lightning Rod',     w:1,h:1, color:'#c8c840', emoji:'⚡' },
+      { id:'chest',             name:'Chest',             w:1,h:1, color:'#b07030', emoji:'📦' },
+      { id:'stone_chest',       name:'Stone Chest',       w:1,h:1, color:'#888880', emoji:'📦' },
+      { id:'campfire',          name:'Campfire',          w:1,h:1, color:'#d05010', emoji:'🔥' },
+      { id:'mini_fridge',       name:'Mini-Fridge',       w:1,h:1, color:'#c8d8e8', emoji:'❄️' },
+      { id:'mini_shipping_bin', name:'Mini Shipping Bin', w:1,h:1, color:'#b09050', emoji:'📫' },
     ]
   },
 ];
 
-// Flat item lookup by id
 const ITEM_MAP = {};
 CATEGORIES.forEach(cat => cat.items.forEach(item => { ITEM_MAP[item.id] = item; }));
 
 // ═══════════════════════════════════════════════════════════════════
-// STANDARD FARM LAYOUT — 80×65 tiles
+// SPRITES — pixel-art style, Stardew Valley accurate
 // ═══════════════════════════════════════════════════════════════════
-const FARM_W = 80, FARM_H = 65;
-const T_FARM = 0, T_NOFARM = 1, T_BUILDING = 2, T_WATER = 3;
+const SD = {};
 
-const TILE_BG = {
-  [T_FARM]:     '#3a6b23',
-  [T_NOFARM]:   '#1c3a10',
-  [T_BUILDING]: '#6b3d1e',
-  [T_WATER]:    '#1a3854',
-};
+// ── Micro-helpers ─────────────────────────────────────────────────
+function _r(ctx,c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function _c(ctx,c,cx,cy,r){ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();}
+function _ol(ctx,c,x,y,w,h,lw){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.strokeRect(x+lw/2,y+lw/2,w-lw,h-lw);}
 
-function buildStandardFarm() {
-  const g = Array.from({length: FARM_H}, () => new Uint8Array(FARM_W).fill(T_FARM));
-
-  function fill(x1, y1, x2, y2, t) {
-    for (let y = Math.max(0,y1); y < Math.min(FARM_H,y2); y++)
-      for (let x = Math.max(0,x1); x < Math.min(FARM_W,x2); x++)
-        g[y][x] = t;
-  }
-
-  // ── Outer non-farmable borders ──
-  fill(0,  0,  80, 3,  T_NOFARM);  // top
-  fill(0,  62, 80, 65, T_NOFARM);  // bottom
-  fill(0,  0,  3,  65, T_NOFARM);  // left
-  fill(76, 0,  80, 65, T_NOFARM);  // right
-
-  // ── Upper-left greenhouse locked area ──
-  fill(3, 3, 14, 8, T_NOFARM);
-
-  // ── Upper-right forest (above farmhouse) ──
-  fill(52, 3, 76, 11, T_NOFARM);
-
-  // ── Farmhouse (fixed, standard position) ──
-  fill(58, 11, 72, 21, T_BUILDING);
-
-  // ── River / water (bottom strip) ──
-  fill(3, 56, 76, 62, T_WATER);
-
-  // ── Small pond (lower-left, standard farm feature) ──
-  fill(3, 49, 17, 56, T_WATER);
-
-  // ── Right-side forest strip (south of farmhouse) ──
-  fill(72, 21, 76, 56, T_NOFARM);
-
-  return g;
+function _soil(ctx, x, y, w, h) {
+  const sy=y+h*0.64, sh=h*0.36;
+  _r(ctx,'#6b3d1a',x,sy,w,sh);
+  _r(ctx,'#7c4820',x,sy,w,sh*0.35);
+  const m=Math.max(1,w*0.06);
+  _r(ctx,'#4a2810',x+w*0.10,sy+sh*0.38,w*0.18,m);
+  _r(ctx,'#4a2810',x+w*0.54,sy+sh*0.50,w*0.22,m);
+  _r(ctx,'#4a2810',x+w*0.28,sy+sh*0.72,w*0.16,m);
 }
 
+// Spring Once — Cauliflower (white bumpy head, green leaves)
+SD.crop_spring_once = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  _r(ctx,'#3d7010',x+w*0.46,y+h*0.40,w*0.08,h*0.26);
+  _r(ctx,'#296010',x+w*0.05,y+h*0.38,w*0.32,h*0.14);
+  _r(ctx,'#296010',x+w*0.63,y+h*0.38,w*0.32,h*0.14);
+  _r(ctx,'#3a7818',x+w*0.08,y+h*0.29,w*0.26,h*0.18);
+  _r(ctx,'#3a7818',x+w*0.66,y+h*0.29,w*0.26,h*0.18);
+  _c(ctx,'#a8a498',x+w*0.5,y+h*0.20,w*0.30);
+  _c(ctx,'#d4d0c2',x+w*0.5,y+h*0.20,w*0.27);
+  _c(ctx,'#e2dec8',x+w*0.5,y+h*0.12,w*0.14);
+  _c(ctx,'#e2dec8',x+w*0.34,y+h*0.18,w*0.13);
+  _c(ctx,'#e2dec8',x+w*0.66,y+h*0.18,w*0.13);
+  _c(ctx,'#e8e4d4',x+w*0.42,y+h*0.24,w*0.11);
+  _c(ctx,'#e8e4d4',x+w*0.58,y+h*0.24,w*0.11);
+  _c(ctx,'#f4f2e6',x+w*0.40,y+h*0.09,w*0.07);
+};
+
+// Spring Repeat — Strawberry
+SD.crop_spring_repeat = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  _c(ctx,'#1e6010',x+w*0.30,y+h*0.28,w*0.17);
+  _c(ctx,'#1e6010',x+w*0.70,y+h*0.28,w*0.17);
+  _c(ctx,'#1e6010',x+w*0.50,y+h*0.20,w*0.17);
+  _c(ctx,'#2a7818',x+w*0.50,y+h*0.30,w*0.10);
+  ctx.fillStyle='#8a1010';
+  ctx.beginPath(); ctx.moveTo(x+w*0.50,y+h*0.65);
+  ctx.bezierCurveTo(x+w*0.10,y+h*0.44,x+w*0.10,y+h*0.30,x+w*0.50,y+h*0.30);
+  ctx.bezierCurveTo(x+w*0.90,y+h*0.30,x+w*0.90,y+h*0.44,x+w*0.50,y+h*0.65);
+  ctx.fill();
+  ctx.fillStyle='#dd2222';
+  ctx.beginPath(); ctx.moveTo(x+w*0.50,y+h*0.62);
+  ctx.bezierCurveTo(x+w*0.14,y+h*0.43,x+w*0.14,y+h*0.32,x+w*0.50,y+h*0.32);
+  ctx.bezierCurveTo(x+w*0.86,y+h*0.32,x+w*0.86,y+h*0.43,x+w*0.50,y+h*0.62);
+  ctx.fill();
+  [[0.37,0.43],[0.63,0.43],[0.50,0.52],[0.38,0.55],[0.62,0.55]].forEach(([sx,sy])=>{
+    _c(ctx,'#f8e060',x+w*sx,y+h*sy,w*0.035);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.36,y+h*0.38,w*0.07,h*0.05,-0.5,0,Math.PI*2); ctx.fill();
+};
+
+// Summer Once — Melon (green striped oval)
+SD.crop_summer_once = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  ctx.strokeStyle='#2e7010'; ctx.lineWidth=Math.max(1.5,w*0.045);
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.58); ctx.lineTo(x+w*0.5,y+h*0.66); ctx.stroke();
+  ctx.strokeStyle='#3a8818'; ctx.lineWidth=Math.max(1,w*0.03);
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.22); ctx.quadraticCurveTo(x+w*0.24,y+h*0.08,x+w*0.17,y+h*0.14); ctx.stroke();
+  ctx.fillStyle='#1e6010';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.35,w*0.37,h*0.25,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#5aaa28';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.34,w*0.34,h*0.23,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#78c840';
+  [[0.50,0.34],[0.34,0.34],[0.66,0.34]].forEach(([ex,ey])=>{
+    ctx.beginPath(); ctx.ellipse(x+w*ex,y+h*ey,w*0.07,h*0.22,0,0,Math.PI*2); ctx.fill();
+  });
+  _c(ctx,'#d8c030',x+w*0.5,y+h*0.50,w*0.10);
+  ctx.fillStyle='rgba(255,255,255,0.30)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.36,y+h*0.25,w*0.10,h*0.07,-0.5,0,Math.PI*2); ctx.fill();
+};
+
+// Summer Repeat — Tomato
+SD.crop_summer_repeat = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  _r(ctx,'#2e7010',x+w*0.45,y+h*0.38,w*0.10,h*0.22);
+  _r(ctx,'#3a8018',x+w*0.16,y+h*0.38,w*0.29,h*0.07);
+  _r(ctx,'#3a8018',x+w*0.55,y+h*0.38,w*0.29,h*0.07);
+  _c(ctx,'#900e0e',x+w*0.5,y+h*0.23,w*0.29);
+  _c(ctx,'#d82020',x+w*0.5,y+h*0.22,w*0.26);
+  _r(ctx,'#1e6010',x+w*0.37,y+h*0.05,w*0.26,h*0.09);
+  ctx.fillStyle='#2a7818';
+  [[0.38,0.02],[0.50,0.00],[0.62,0.02]].forEach(([lx,ly])=>{
+    ctx.beginPath(); ctx.ellipse(x+w*lx,y+h*ly,w*0.06,h*0.07,0,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.37,y+h*0.14,w*0.08,h*0.06,-0.4,0,Math.PI*2); ctx.fill();
+};
+
+// Fall Once — Pumpkin (5-lobe orange, dark stem)
+SD.crop_fall_once = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  _r(ctx,'#4a2e10',x+w*0.44,y+h*0.02,w*0.12,h*0.14);
+  ctx.fillStyle='#2e7010';
+  ctx.beginPath(); ctx.ellipse(x+w*0.28,y+h*0.10,w*0.16,h*0.09,-0.7,0,Math.PI*2); ctx.fill();
+  _c(ctx,'#7a2808',x+w*0.5,y+h*0.36,w*0.38);
+  const lobeC=['#c04808','#d85c10','#c04808','#d85c10','#c04808'];
+  [-0.26,-0.13,0,0.13,0.26].forEach((ox,i)=>{
+    ctx.fillStyle=lobeC[i];
+    ctx.beginPath(); ctx.ellipse(x+w*(0.5+ox),y+h*0.35,w*0.10,h*0.23,0,0,Math.PI*2); ctx.fill();
+  });
+  _c(ctx,'#d05510',x+w*0.5,y+h*0.35,w*0.12);
+  ctx.fillStyle='rgba(255,255,255,0.22)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.35,y+h*0.22,w*0.09,h*0.06,-0.4,0,Math.PI*2); ctx.fill();
+};
+
+// Fall Repeat — Grape cluster on trellis
+SD.crop_fall_repeat = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  ctx.strokeStyle='#5a3810'; ctx.lineWidth=Math.max(1.5,w*0.05);
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.02); ctx.lineTo(x+w*0.5,y+h*0.22); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+w*0.18,y+h*0.12); ctx.lineTo(x+w*0.82,y+h*0.12); ctx.stroke();
+  ctx.fillStyle='#2e7010';
+  ctx.beginPath(); ctx.ellipse(x+w*0.18,y+h*0.12,w*0.12,h*0.10,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+w*0.82,y+h*0.12,w*0.12,h*0.10,0.5,0,Math.PI*2); ctx.fill();
+  [[0.50,0.29],[0.37,0.34],[0.63,0.34],[0.27,0.41],[0.50,0.41],[0.73,0.41],[0.37,0.49],[0.63,0.49],[0.50,0.57]]
+    .forEach(([gx,gy])=>{
+      _c(ctx,'#401878',x+w*gx,y+h*gy,w*0.12);
+      _c(ctx,'#6820a8',x+w*gx,y+h*gy,w*0.10);
+      _c(ctx,'#8030c8',x+w*(gx-0.02),y+h*(gy-0.025),w*0.04);
+    });
+};
+
+// Ancient Fruit — 5-petal purple flower
+SD.crop_ancient = (ctx, x, y, w, h) => {
+  _soil(ctx, x, y, w, h);
+  _r(ctx,'#3a6010',x+w*0.46,y+h*0.38,w*0.08,h*0.28);
+  [0,72,144,216,288].forEach(deg=>{
+    const a=deg*Math.PI/180;
+    ctx.fillStyle='#8820a0';
+    ctx.beginPath(); ctx.ellipse(x+w*0.5+Math.cos(a)*w*0.22,y+h*0.23+Math.sin(a)*h*0.20,w*0.13,h*0.15,a,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#aa38c0';
+    ctx.beginPath(); ctx.ellipse(x+w*0.5+Math.cos(a)*w*0.20,y+h*0.23+Math.sin(a)*h*0.18,w*0.09,h*0.10,a,0,Math.PI*2); ctx.fill();
+  });
+  _c(ctx,'#c87010',x+w*0.5,y+h*0.23,w*0.12);
+  _c(ctx,'#f0c030',x+w*0.5,y+h*0.23,w*0.08);
+};
+
+// Cactus Fruit — column cactus with arms, red fruit on top
+SD.crop_cactus = (ctx, x, y, w, h) => {
+  _r(ctx,'#c8a848',x,y+h*0.72,w,h*0.28);
+  _r(ctx,'#b89438',x,y+h*0.72,w,h*0.06);
+  _r(ctx,'#1a5820',x+w*0.35,y+h*0.10,w*0.30,h*0.64);
+  _r(ctx,'#2a8030',x+w*0.37,y+h*0.12,w*0.26,h*0.60);
+  _r(ctx,'#38a040',x+w*0.44,y+h*0.12,w*0.12,h*0.60);
+  _r(ctx,'#1a5820',x+w*0.10,y+h*0.28,w*0.27,h*0.14);
+  _r(ctx,'#2a8030',x+w*0.12,y+h*0.30,w*0.25,h*0.10);
+  _r(ctx,'#1a5820',x+w*0.10,y+h*0.20,w*0.14,h*0.24);
+  _r(ctx,'#2a8030',x+w*0.12,y+h*0.22,w*0.12,h*0.22);
+  _r(ctx,'#1a5820',x+w*0.63,y+h*0.34,w*0.27,h*0.14);
+  _r(ctx,'#2a8030',x+w*0.63,y+h*0.36,w*0.25,h*0.10);
+  _r(ctx,'#1a5820',x+w*0.76,y+h*0.26,w*0.14,h*0.24);
+  _r(ctx,'#2a8030',x+w*0.76,y+h*0.28,w*0.12,h*0.22);
+  ctx.strokeStyle='#d8c878'; ctx.lineWidth=Math.max(0.5,w*0.02);
+  [[0.42,0.22],[0.42,0.36],[0.42,0.50],[0.58,0.22],[0.58,0.36],[0.58,0.50]].forEach(([sx2,sy2])=>{
+    ctx.beginPath(); ctx.moveTo(x+w*sx2,y+h*sy2); ctx.lineTo(x+w*(sx2-0.08),y+h*(sy2-0.05)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+w*sx2,y+h*sy2); ctx.lineTo(x+w*(sx2+0.08),y+h*(sy2-0.05)); ctx.stroke();
+  });
+  _c(ctx,'#900010',x+w*0.5,y+h*0.11,w*0.11);
+  _c(ctx,'#cc1818',x+w*0.5,y+h*0.10,w*0.09);
+  _c(ctx,'#e04444',x+w*0.47,y+h*0.08,w*0.04);
+};
+
+// Sprinkler — silver cross body, 4 blue drops
+SD.sprinkler = (ctx, x, y, w, h) => {
+  _r(ctx,'#383840',x+w*0.30,y+h*0.56,w*0.40,h*0.10);
+  _r(ctx,'#505860',x+w*0.28,y+h*0.28,w*0.44,h*0.44);
+  _r(ctx,'#6878a0',x+w*0.32,y+h*0.32,w*0.36,h*0.36);
+  _r(ctx,'#7888b0',x+w*0.34,y+h*0.34,w*0.32,h*0.30);
+  _r(ctx,'#3858a8',x+w*0.42,y+h*0.42,w*0.16,h*0.16);
+  _r(ctx,'#5080d0',x+w*0.44,y+h*0.44,w*0.12,h*0.12);
+  [[0.5,0.5,0.5,0.10],[0.5,0.5,0.5,0.90],[0.5,0.5,0.10,0.5],[0.5,0.5,0.90,0.5]].forEach(([x1,y1,x2,y2])=>{
+    ctx.strokeStyle='#4868a8'; ctx.lineWidth=Math.max(2,w*0.07);
+    ctx.beginPath(); ctx.moveTo(x+w*x1,y+h*y1); ctx.lineTo(x+w*x2,y+h*y2); ctx.stroke();
+  });
+  [[0.5,0.08],[0.5,0.92],[0.08,0.5],[0.92,0.5]].forEach(([dx,dy])=>{
+    _c(ctx,'#2090e8',x+w*dx,y+h*dy,w*0.09);
+    _c(ctx,'#60b8f8',x+w*dx,y+h*dy,w*0.05);
+  });
+};
+
+// Quality Sprinkler — blue diamond body, 8 sprays
+SD.quality_sprinkler = (ctx, x, y, w, h) => {
+  _r(ctx,'#282838',x+w*0.25,y+h*0.60,w*0.50,h*0.10);
+  ctx.fillStyle='#1858b8';
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.08); ctx.lineTo(x+w*0.92,y+h*0.5);
+  ctx.lineTo(x+w*0.5,y+h*0.92); ctx.lineTo(x+w*0.08,y+h*0.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#2878e0';
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.14); ctx.lineTo(x+w*0.86,y+h*0.5);
+  ctx.lineTo(x+w*0.5,y+h*0.86); ctx.lineTo(x+w*0.14,y+h*0.5); ctx.closePath(); ctx.fill();
+  _c(ctx,'#1040a0',x+w*0.5,y+h*0.5,w*0.15);
+  _c(ctx,'#3070d8',x+w*0.5,y+h*0.5,w*0.11);
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2;
+    ctx.strokeStyle='#3090f0'; ctx.lineWidth=Math.max(1,w*0.04);
+    ctx.beginPath(); ctx.moveTo(x+w*0.5+Math.cos(a)*w*0.17,y+h*0.5+Math.sin(a)*h*0.17);
+    ctx.lineTo(x+w*0.5+Math.cos(a)*w*0.40,y+h*0.5+Math.sin(a)*h*0.40); ctx.stroke();
+    _c(ctx,'#70d0ff',x+w*0.5+Math.cos(a)*w*0.40,y+h*0.5+Math.sin(a)*h*0.40,w*0.055);
+  }
+  ctx.fillStyle='rgba(255,255,255,0.28)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.36,y+h*0.30,w*0.10,h*0.08,-0.5,0,Math.PI*2); ctx.fill();
+};
+
+// Iridium Sprinkler — purple ring body, gold gem ring
+SD.iridium_sprinkler = (ctx, x, y, w, h) => {
+  ctx.fillStyle='rgba(100,40,200,0.18)';
+  ctx.beginPath(); ctx.arc(x+w*0.5,y+h*0.5,w*0.46,0,Math.PI*2); ctx.fill();
+  _c(ctx,'#300870',x+w*0.5,y+h*0.5,w*0.40);
+  _c(ctx,'#5020a8',x+w*0.5,y+h*0.5,w*0.36);
+  _c(ctx,'#200850',x+w*0.5,y+h*0.5,w*0.28);
+  _c(ctx,'#7030c0',x+w*0.5,y+h*0.5,w*0.24);
+  _c(ctx,'#c070f8',x+w*0.5,y+h*0.5,w*0.14);
+  _c(ctx,'#e0a0ff',x+w*0.5,y+h*0.5,w*0.08);
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2;
+    _c(ctx,'#c08000',x+w*0.5+Math.cos(a)*w*0.30,y+h*0.5+Math.sin(a)*h*0.30,w*0.07);
+    _c(ctx,'#f0d040',x+w*0.5+Math.cos(a)*w*0.30,y+h*0.5+Math.sin(a)*h*0.30,w*0.05);
+  }
+};
+
+// ── Building helper ──
+function _bldg(ctx, x, y, w, h, roofC, wallC, doorC, winC, roofHi) {
+  const rh = h * 0.35;
+  _r(ctx,'rgba(0,0,0,0.22)',x+w*0.04,y+rh+2,w*0.92,h-rh-2);
+  _r(ctx,wallC,x+1,y+rh,w-2,h-rh-1);
+  _r(ctx,'rgba(0,0,0,0.14)',x+w*0.65,y+rh,w*0.33,h-rh-1);
+  ctx.fillStyle='rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.moveTo(x,y+rh+2); ctx.lineTo(x+w/2,y+1); ctx.lineTo(x+w,y+rh+2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=roofC;
+  ctx.beginPath(); ctx.moveTo(x+1,y+rh+1); ctx.lineTo(x+w/2,y+2); ctx.lineTo(x+w-1,y+rh+1); ctx.closePath(); ctx.fill();
+  if(roofHi){
+    ctx.fillStyle=roofHi;
+    ctx.beginPath(); ctx.moveTo(x+1,y+rh+1); ctx.lineTo(x+w*0.38,y+rh*0.30+2); ctx.lineTo(x+w*0.5,y+2); ctx.lineTo(x+w*0.5,y+rh+1); ctx.closePath(); ctx.fill();
+  }
+  const dw=Math.min(w*0.22,22), dh=Math.min(h*0.42,30);
+  _r(ctx,'rgba(0,0,0,0.35)',x+w/2-dw/2+1,y+h-dh,dw,dh);
+  _r(ctx,doorC,x+w/2-dw/2,y+h-dh-1,dw,dh);
+  _c(ctx,'#d8c060',x+w/2+dw*0.28,y+h-dh*0.44-1,Math.max(1.5,w*0.022));
+  if(winC && w>28){
+    const ws=Math.min(w*0.12,13);
+    _r(ctx,'rgba(0,0,0,0.28)',x+w*0.10+1,y+rh+h*0.07+1,ws,ws);
+    _r(ctx,winC,x+w*0.10,y+rh+h*0.07,ws,ws);
+    _r(ctx,'rgba(255,255,255,0.28)',x+w*0.10,y+rh+h*0.07,ws*0.48,ws*0.48);
+    _r(ctx,'rgba(0,0,0,0.28)',x+w-w*0.10-ws+1,y+rh+h*0.07+1,ws,ws);
+    _r(ctx,winC,x+w-w*0.10-ws,y+rh+h*0.07,ws,ws);
+    _r(ctx,'rgba(255,255,255,0.28)',x+w-w*0.10-ws,y+rh+h*0.07,ws*0.48,ws*0.48);
+  }
+}
+
+['barn','big_barn','deluxe_barn'].forEach(id=>SD[id]=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#8b1a10','#b83820','#5a1408','#a8d8f8','#a82018'));
+['coop','big_coop','deluxe_coop'].forEach(id=>SD[id]=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#8a5830','#c08850','#603818','#b0d8f0','#a06828'));
+['shed','big_shed'].forEach(id=>SD[id]=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#5a3018','#906030','#402010',null,null));
+SD.cabin=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#4a6880','#8090b0','#304858','#b8e0f8','#506880');
+
+SD.greenhouse = (ctx, x, y, w, h) => {
+  _r(ctx,'#485040',x+1,y+1,w-2,h-2);
+  _r(ctx,'#1a4828',x+2,y+h*0.42,w-4,h*0.55);
+  _r(ctx,'#1e5a30',x+2,y+h*0.42,w*0.32,h*0.55);
+  ctx.fillStyle='#2a7040';
+  ctx.beginPath(); ctx.moveTo(x+2,y+h*0.40); ctx.lineTo(x+w/2,y+3); ctx.lineTo(x+w-2,y+h*0.40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#38904e';
+  ctx.beginPath(); ctx.moveTo(x+2,y+h*0.40); ctx.lineTo(x+w*0.35,y+h*0.12); ctx.lineTo(x+w*0.5,y+3); ctx.lineTo(x+w*0.5,y+h*0.40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(150,220,170,0.22)';
+  ctx.beginPath(); ctx.moveTo(x+5,y+h*0.42); ctx.lineTo(x+w/2,y+5); ctx.lineTo(x+w/2,y+h*0.42); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#d8e0d0'; ctx.lineWidth=Math.max(1.5,w*0.022);
+  for(let i=1;i<=2;i++){ctx.beginPath(); ctx.moveTo(x+w*(i/3),y+h*0.40); ctx.lineTo(x+w*(i/3),y+h-2); ctx.stroke();}
+  ctx.beginPath(); ctx.moveTo(x+2,y+h*0.60); ctx.lineTo(x+w-2,y+h*0.60); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+2,y+h*0.40); ctx.lineTo(x+w/2,y+3); ctx.lineTo(x+w-2,y+h*0.40); ctx.stroke();
+};
+
+SD.fish_pond = (ctx, x, y, w, h) => {
+  _r(ctx,'#4a4035',x+1,y+1,w-2,h-2);
+  const stC=['#585048','#686058','#504840'];
+  for(let i=0;i<6;i++){
+    _r(ctx,stC[i%3],x+w*(i%3)*0.17+3,y+2,w*0.14,h*0.12);
+    _r(ctx,stC[i%3],x+w*(i%3)*0.17+3,y+h*0.86,w*0.14,h*0.12);
+  }
+  ctx.fillStyle='#0e3a6a';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.56,w*0.40,h*0.35,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#1c5898';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.54,w*0.36,h*0.31,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(100,180,255,0.30)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.38,y+h*0.44,w*0.14,h*0.09,-0.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(100,180,255,0.18)';
+  ctx.beginPath(); ctx.ellipse(x+w*0.60,y+h*0.52,w*0.08,h*0.05,-0.2,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#706050'; ctx.lineWidth=Math.max(2,w*0.05);
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.56,w*0.40,h*0.35,0,0,Math.PI*2); ctx.stroke();
+};
+
+SD.slime_hutch=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#207830','#388840','#185828','#a0e8a0','#28a040');
+
+SD.well = (ctx, x, y, w, h) => {
+  _r(ctx,'#585858',x+w*0.18,y+h*0.40,w*0.64,h*0.52);
+  _r(ctx,'#787878',x+w*0.20,y+h*0.42,w*0.60,h*0.48);
+  _r(ctx,'#909090',x+w*0.14,y+h*0.38,w*0.72,h*0.10);
+  _r(ctx,'#a8a8a8',x+w*0.16,y+h*0.38,w*0.68,h*0.07);
+  _r(ctx,'#7a6040',x+w*0.12,y+h*0.10,w*0.12,h*0.30);
+  _r(ctx,'#7a6040',x+w*0.76,y+h*0.10,w*0.12,h*0.30);
+  ctx.fillStyle='#5a4028';
+  ctx.beginPath(); ctx.moveTo(x+w*0.05,y+h*0.14); ctx.lineTo(x+w*0.5,y+h*0.02); ctx.lineTo(x+w*0.95,y+h*0.14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#7a5838';
+  ctx.beginPath(); ctx.moveTo(x+w*0.05,y+h*0.14); ctx.lineTo(x+w*0.38,y+h*0.06); ctx.lineTo(x+w*0.5,y+h*0.02); ctx.lineTo(x+w*0.5,y+h*0.14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#0a2440';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.62,w*0.26,h*0.12,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#1a3860';
+  ctx.beginPath(); ctx.ellipse(x+w*0.44,y+h*0.60,w*0.08,h*0.04,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#b89850'; ctx.lineWidth=Math.max(1,w*0.04);
+  ctx.beginPath(); ctx.moveTo(x+w*0.5,y+h*0.14); ctx.lineTo(x+w*0.5,y+h*0.44); ctx.stroke();
+};
+
+SD.silo = (ctx, x, y, w, h) => {
+  _r(ctx,'rgba(0,0,0,0.18)',x+w*0.10,y+h*0.80,w*0.80,h*0.18);
+  _c(ctx,'#807840',x+w*0.5,y+h*0.5,w*0.40);
+  _r(ctx,'#b0a860',x+w*0.12,y+h*0.22,w*0.76,h*0.68);
+  _r(ctx,'#c8c078',x+w*0.14,y+h*0.24,w*0.54,h*0.65);
+  [0.30,0.46,0.62,0.78].forEach(ry=>{_r(ctx,'#888040',x+w*0.12,y+h*ry,w*0.76,h*0.04);});
+  ctx.fillStyle='#807840';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.22,w*0.38,h*0.12,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#b0a860';
+  ctx.beginPath(); ctx.ellipse(x+w*0.5,y+h*0.20,w*0.36,h*0.10,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#d0c880';
+  ctx.beginPath(); ctx.ellipse(x+w*0.40,y+h*0.18,w*0.12,h*0.04,0,0,Math.PI*2); ctx.fill();
+  _r(ctx,'#4a3810',x+w*0.36,y+h*0.68,w*0.28,h*0.22);
+  _r(ctx,'#5a4818',x+w*0.38,y+h*0.70,w*0.24,h*0.18);
+};
+
+SD.junimo_hut=(ctx,x,y,w,h)=>_bldg(ctx,x,y,w,h,'#188840','#40d860','#108830','#d0f8e0','#20a850');
+
+SD.mill = (ctx, x, y, w, h) => {
+  _bldg(ctx,x,y,w,h,'#7a5820','#b08040','#583810',null,null);
+  const cx=x+w*0.76, cy=y+h*0.32;
+  ctx.strokeStyle='#d8c890'; ctx.lineWidth=Math.max(1.5,w*0.04);
+  [0,90,180,270].forEach(deg=>{
+    const a=deg*Math.PI/180;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*w*0.22,cy+Math.sin(a)*h*0.28); ctx.stroke();
+    ctx.fillStyle='#e8d8a0';
+    ctx.beginPath(); ctx.ellipse(cx+Math.cos(a)*w*0.14,cy+Math.sin(a)*h*0.18,w*0.09,h*0.11,a,0,Math.PI*2); ctx.fill();
+  });
+  _c(ctx,'#b09050',cx,cy,w*0.06);
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// FARM LAYOUT
+// ═══════════════════════════════════════════════════════════════════
+const FARM_W = 80, FARM_H = 65;
+const T_FARM=0, T_NOFARM=1, T_BUILDING=2, T_WATER=3;
+const TILE_BG = { [T_FARM]:'#3a6b23', [T_NOFARM]:'#1c3a10', [T_BUILDING]:'#6b3d1e', [T_WATER]:'#1a3854' };
+
+function buildStandardFarm() {
+  const g = Array.from({length:FARM_H}, () => new Uint8Array(FARM_W).fill(T_FARM));
+  function fill(x1,y1,x2,y2,t) {
+    for (let y=Math.max(0,y1); y<Math.min(FARM_H,y2); y++)
+      for (let x=Math.max(0,x1); x<Math.min(FARM_W,x2); x++)
+        g[y][x]=t;
+  }
+  fill(0, 0,  80,  4, T_NOFARM);
+  fill(0,61,  80, 65, T_NOFARM);
+  fill(0, 0,   5, 65, T_NOFARM);
+  fill(74,0,  80, 65, T_NOFARM);
+  fill(5, 4,  14, 12, T_NOFARM);  // cave/mine area upper-left
+  fill(52,4,  74,  9, T_NOFARM);  // upper-right forest
+  fill(58,9,  71, 18, T_BUILDING); // farmhouse
+  fill(70,18, 74, 56, T_NOFARM);  // right-side forest
+  fill(5, 56, 74, 62, T_WATER);   // bottom river
+  fill(32,47, 46, 57, T_WATER);   // natural pond — lower-center
+  return g;
+}
 const farmLayout = buildStandardFarm();
 
 // ═══════════════════════════════════════════════════════════════════
-// PLACED-ITEM STATE
+// STATE
 // ═══════════════════════════════════════════════════════════════════
-let farmItems  = {};          // { iid: { id, x, y } }
-let nextIid    = 0;
-// occupancy[y][x] = iid | null
-let occupancy  = Array.from({length: FARM_H}, () => new Array(FARM_W).fill(null));
+let farmItems = {};
+let nextIid   = 0;
+let occupancy = Array.from({length:FARM_H}, () => new Array(FARM_W).fill(null));
 
 function clearOccupancy() {
-  occupancy = Array.from({length: FARM_H}, () => new Array(FARM_W).fill(null));
+  occupancy = Array.from({length:FARM_H}, () => new Array(FARM_W).fill(null));
 }
-
+function rebuildOccupancy() {
+  clearOccupancy();
+  for (const [k, pi] of Object.entries(farmItems)) {
+    const iid = parseInt(k);
+    const item = ITEM_MAP[pi.id];
+    if (!item) continue;
+    for (let dy=0; dy<item.h; dy++)
+      for (let dx=0; dx<item.w; dx++)
+        if (pi.y+dy >= 0 && pi.y+dy < FARM_H && pi.x+dx >= 0 && pi.x+dx < FARM_W)
+          occupancy[pi.y+dy][pi.x+dx] = iid;
+  }
+}
 function canPlaceAt(tx, ty, item) {
-  if (tx < 0 || ty < 0 || tx + item.w > FARM_W || ty + item.h > FARM_H) return false;
-  for (let dy = 0; dy < item.h; dy++)
-    for (let dx = 0; dx < item.w; dx++) {
-      const cx = tx+dx, cy = ty+dy;
-      if (farmLayout[cy][cx] !== T_FARM) return false;
-      if (occupancy[cy][cx] !== null) return false;
+  if (tx<0||ty<0||tx+item.w>FARM_W||ty+item.h>FARM_H) return false;
+  for (let dy=0; dy<item.h; dy++)
+    for (let dx=0; dx<item.w; dx++) {
+      if (farmLayout[ty+dy][tx+dx] !== T_FARM) return false;
+      if (occupancy[ty+dy][tx+dx] !== null) return false;
     }
   return true;
 }
-
-function placeItem(tx, ty) {
-  if (!selectedId) return;
-  const item = ITEM_MAP[selectedId];
-  if (!item) return;
-
-  // Allow overwriting 1×1 items with other 1×1 items (paint flooring etc.)
-  if (item.w === 1 && item.h === 1) {
-    const existIid = occupancy[ty]?.[tx];
-    if (existIid !== null && existIid !== undefined) {
-      const existing = ITEM_MAP[farmItems[existIid]?.id];
-      if (existing && existing.w === 1 && existing.h === 1) removeItemByIid(existIid);
-    }
-  }
-
-  if (!canPlaceAt(tx, ty, item)) return;
-  const iid = nextIid++;
-  farmItems[iid] = { id: selectedId, x: tx, y: ty };
-  for (let dy = 0; dy < item.h; dy++)
-    for (let dx = 0; dx < item.w; dx++)
-      occupancy[ty+dy][tx+dx] = iid;
-  render();
-}
-
 function removeItemByIid(iid) {
   const pi = farmItems[iid];
   if (!pi) return;
   const item = ITEM_MAP[pi.id];
-  if (item) {
-    for (let dy = 0; dy < item.h; dy++)
-      for (let dx = 0; dx < item.w; dx++) {
-        const cx = pi.x+dx, cy = pi.y+dy;
+  if (item)
+    for (let dy=0; dy<item.h; dy++)
+      for (let dx=0; dx<item.w; dx++) {
+        const cx=pi.x+dx, cy=pi.y+dy;
         if (occupancy[cy]?.[cx] === iid) occupancy[cy][cx] = null;
       }
-  }
   delete farmItems[iid];
 }
 
-function eraseAt(tx, ty) {
-  if (tx < 0 || ty < 0 || tx >= FARM_W || ty >= FARM_H) return;
-  const iid = occupancy[ty][tx];
-  if (iid !== null) { removeItemByIid(iid); render(); }
+// ═══════════════════════════════════════════════════════════════════
+// UNDO / REDO
+// ═══════════════════════════════════════════════════════════════════
+const MAX_UNDO = 50;
+let undoStack = [];
+let redoStack = [];
+let strokeSaved = false;
+
+function snapshotState() {
+  return JSON.stringify({ items: farmItems, nid: nextIid });
+}
+function saveUndo() {
+  if (strokeSaved) return;
+  strokeSaved = true;
+  redoStack = [];
+  undoStack.push(snapshotState());
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  _updateUndoUI();
+}
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(snapshotState());
+  _applySnapshot(undoStack.pop());
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshotState());
+  _applySnapshot(redoStack.pop());
+}
+function _applySnapshot(snap) {
+  const data = JSON.parse(snap);
+  farmItems = data.items;
+  nextIid   = data.nid;
+  rebuildOccupancy();
+  selIids.clear(); selMode = 'idle'; selRect = null;
+  updateCounter();
+  _updateUndoUI();
+  render();
+}
+function _updateUndoUI() {
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  document.getElementById('redoBtn').disabled = redoStack.length === 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SELECTION TOOL
+// ═══════════════════════════════════════════════════════════════════
+let selMode   = 'idle';   // 'idle' | 'drawing' | 'selected' | 'moving'
+let selRect   = null;     // { tx1,ty1,tx2,ty2 } raw (may be inverted)
+let selIids   = new Set();
+let moveAnchor= null;     // { tx,ty } where drag started
+let moveOff   = {dx:0,dy:0};
+let moveOk    = false;
+
+function _normRect() {
+  if (!selRect) return null;
+  return { x1:Math.min(selRect.tx1,selRect.tx2), y1:Math.min(selRect.ty1,selRect.ty2),
+           x2:Math.max(selRect.tx1,selRect.tx2)+1, y2:Math.max(selRect.ty1,selRect.ty2)+1 };
+}
+function selectInRect() {
+  selIids.clear();
+  const r = _normRect();
+  if (!r) return;
+  for (const [k, pi] of Object.entries(farmItems)) {
+    const iid = parseInt(k);
+    const item = ITEM_MAP[pi.id];
+    if (!item) continue;
+    if (pi.x < r.x2 && pi.x+item.w > r.x1 && pi.y < r.y2 && pi.y+item.h > r.y1)
+      selIids.add(iid);
+  }
+}
+function checkMoveOk() {
+  for (const iid of selIids) {
+    const pi = farmItems[iid]; const item = ITEM_MAP[pi.id]; if (!item) continue;
+    const nx=pi.x+moveOff.dx, ny=pi.y+moveOff.dy;
+    if (nx<0||ny<0||nx+item.w>FARM_W||ny+item.h>FARM_H) { moveOk=false; return; }
+    for (let dy=0; dy<item.h; dy++) for (let dx=0; dx<item.w; dx++) {
+      const cx=nx+dx, cy=ny+dy;
+      if (farmLayout[cy][cx]!==T_FARM) { moveOk=false; return; }
+      const ex=occupancy[cy][cx];
+      if (ex!==null && ex!==undefined && !selIids.has(ex)) { moveOk=false; return; }
+    }
+  }
+  moveOk = true;
+}
+function applyMove() {
+  checkMoveOk();
+  if (!moveOk || (moveOff.dx===0 && moveOff.dy===0)) { moveOff={dx:0,dy:0}; return; }
+  saveUndo(); strokeSaved=true;
+  // clear occupancy for selected
+  for (const iid of selIids) {
+    const pi=farmItems[iid]; const item=ITEM_MAP[pi.id]; if (!item) continue;
+    for (let dy=0;dy<item.h;dy++) for (let dx=0;dx<item.w;dx++)
+      if (occupancy[pi.y+dy]?.[pi.x+dx]===iid) occupancy[pi.y+dy][pi.x+dx]=null;
+  }
+  // move
+  for (const iid of selIids) {
+    const pi=farmItems[iid]; const item=ITEM_MAP[pi.id]; if (!item) continue;
+    pi.x+=moveOff.dx; pi.y+=moveOff.dy;
+    for (let dy=0;dy<item.h;dy++) for (let dx=0;dx<item.w;dx++)
+      occupancy[pi.y+dy][pi.x+dx]=iid;
+  }
+  moveOff={dx:0,dy:0};
+  updateCounter();
+}
+function deleteSelected() {
+  if (!selIids.size) return;
+  saveUndo(); strokeSaved=true;
+  for (const iid of selIids) removeItemByIid(iid);
+  selIids.clear(); selMode='idle';
+  updateCounter(); render();
+}
+function clearSelection() {
+  selIids.clear(); selMode='idle'; selRect=null;
+  moveAnchor=null; moveOff={dx:0,dy:0};
+  document.getElementById('selBadge').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONTEXT MENU
+// ═══════════════════════════════════════════════════════════════════
+let recentItems = [];
+let ctxTile = null;
+
+function pushRecent(itemId) {
+  recentItems = [itemId, ...recentItems.filter(id=>id!==itemId)].slice(0,5);
+}
+function showContextMenu(sx, sy, tx, ty) {
+  hideContextMenu();
+  ctxTile = {tx,ty};
+  const menu = document.getElementById('contextMenu');
+  const recEl = document.getElementById('cmRecent');
+  recEl.innerHTML = '';
+  if (!recentItems.length) {
+    recEl.innerHTML = '<div style="color:#445;font-size:0.70rem;padding:3px 10px">No recent items yet</div>';
+  } else {
+    recentItems.forEach(id => {
+      const item = ITEM_MAP[id]; if (!item) return;
+      const d = document.createElement('div');
+      d.className = 'cm-item';
+      d.innerHTML = `<span class="cm-swatch" style="background:${item.color}">${item.emoji}</span>${item.name}`;
+      d.onclick = () => { selectItem(id); hideContextMenu(); };
+      recEl.appendChild(d);
+    });
+  }
+  const eraseEl = document.getElementById('cmErase');
+  const hasItem = tx>=0&&ty>=0&&tx<FARM_W&&ty<FARM_H && occupancy[ty][tx]!==null && occupancy[ty][tx]!==undefined;
+  eraseEl.style.display = hasItem ? '' : 'none';
+  eraseEl.onclick = () => { saveUndo(); eraseAt(tx,ty); updateCounter(); hideContextMenu(); };
+
+  const area = document.getElementById('canvasArea');
+  const aw=area.clientWidth, ah=area.clientHeight;
+  let left=sx, top=sy;
+  if (left+185 > aw) left=aw-189;
+  if (top+210  > ah) top=ah-214;
+  menu.style.left=left+'px'; menu.style.top=top+'px'; menu.style.display='block';
+}
+function hideContextMenu() {
+  document.getElementById('contextMenu').style.display='none';
+  ctxTile=null;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// OBJECT COUNTER
+// ═══════════════════════════════════════════════════════════════════
+let counterVisible = false;
+function toggleCounter() {
+  counterVisible = !counterVisible;
+  document.getElementById('counterPanel').style.display = counterVisible ? 'flex' : 'none';
+  if (counterVisible) updateCounter();
+}
+function updateCounter() {
+  if (!counterVisible) return;
+  const counts = {};
+  for (const pi of Object.values(farmItems)) counts[pi.id] = (counts[pi.id]||0) + 1;
+  const list = document.getElementById('counterList');
+  if (!Object.keys(counts).length) {
+    list.innerHTML = '<div class="cp-empty">No items placed yet.</div>'; return;
+  }
+  list.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const catItems = cat.items.filter(i => counts[i.id]);
+    if (!catItems.length) return;
+    const cDiv = document.createElement('div'); cDiv.className='cp-cat';
+    cDiv.textContent = `${cat.emoji} ${cat.label}`; list.appendChild(cDiv);
+    catItems.forEach(item => {
+      const row = document.createElement('div'); row.className='cp-row';
+      row.innerHTML = `<span class="cp-icon" style="background:${item.color}">${item.emoji}</span><span class="cp-name">${item.name}</span><span class="cp-count">${counts[item.id]}</span>`;
+      list.appendChild(row);
+    });
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════
 // CANVAS / VIEWPORT
 // ═══════════════════════════════════════════════════════════════════
-const canvas      = document.getElementById('farmCanvas');
-const ctx         = canvas.getContext('2d');
-const canvasArea  = document.getElementById('canvasArea');
+const canvas     = document.getElementById('farmCanvas');
+const ctx        = canvas.getContext('2d');
+const canvasArea = document.getElementById('canvasArea');
+let tileSize=12, offsetX=0, offsetY=0;
+let selectedId=null, hoveredTile=null, currentTool='place';
+let isPainting=false, isPanning=false, panStart=null;
 
-let tileSize  = 12;
-let offsetX   = 0, offsetY = 0;
-let selectedId    = null;
-let hoveredTile   = null;
-let currentTool   = 'place';
-let isPainting    = false;
-let isPanning     = false;
-let panStart      = null;
+function resizeCanvas() { canvas.width=canvasArea.clientWidth; canvas.height=canvasArea.clientHeight; render(); }
+function tileToScreen(tx,ty) { return {sx:Math.floor(offsetX+tx*tileSize), sy:Math.floor(offsetY+ty*tileSize)}; }
+function screenToTile(sx,sy) { return {tx:Math.floor((sx-offsetX)/tileSize), ty:Math.floor((sy-offsetY)/tileSize)}; }
 
-function resizeCanvas() {
-  canvas.width  = canvasArea.clientWidth;
-  canvas.height = canvasArea.clientHeight;
-  render();
+// ═══════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════
+function drawSprite(itemId, sx, sy, pw, ph) {
+  const fn = SD[itemId];
+  if (fn) { fn(ctx, sx, sy, pw, ph); return true; }
+  return false;
+}
+function drawEmoji(emoji, cx, cy, maxPx) {
+  const fs = Math.min(maxPx, 48); if (fs < 5) return;
+  ctx.font=`${fs}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(emoji, cx, cy);
 }
 
-function tileToScreen(tx, ty) {
-  return { sx: Math.floor(offsetX + tx * tileSize), sy: Math.floor(offsetY + ty * tileSize) };
-}
-function screenToTile(sx, sy) {
-  return { tx: Math.floor((sx - offsetX) / tileSize), ty: Math.floor((sy - offsetY) / tileSize) };
-}
-
-// ── Render ──────────────────────────────────────────────────────────
 function render() {
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#0a0e16';
-  ctx.fillRect(0, 0, W, H);
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0a0e16'; ctx.fillRect(0,0,W,H);
 
-  const { tx: x0r, ty: y0r } = screenToTile(0, 0);
-  const { tx: x1r, ty: y1r } = screenToTile(W, H);
-  const x0 = Math.max(0, x0r-1), y0 = Math.max(0, y0r-1);
-  const x1 = Math.min(FARM_W-1, x1r+1), y1 = Math.min(FARM_H-1, y1r+1);
+  const {tx:x0r,ty:y0r}=screenToTile(0,0), {tx:x1r,ty:y1r}=screenToTile(W,H);
+  const x0=Math.max(0,x0r-1), y0=Math.max(0,y0r-1);
+  const x1=Math.min(FARM_W-1,x1r+1), y1=Math.min(FARM_H-1,y1r+1);
 
-  // Farm tiles
-  for (let ty = y0; ty <= y1; ty++) {
-    for (let tx = x0; tx <= x1; tx++) {
-      const { sx, sy } = tileToScreen(tx, ty);
-      ctx.fillStyle = TILE_BG[farmLayout[ty][tx]] ?? '#1e2435';
-      ctx.fillRect(sx, sy, tileSize, tileSize);
-    }
+  // Tiles
+  for (let ty=y0;ty<=y1;ty++) for (let tx=x0;tx<=x1;tx++) {
+    const {sx,sy}=tileToScreen(tx,ty);
+    ctx.fillStyle=TILE_BG[farmLayout[ty][tx]]??'#1e2435';
+    ctx.fillRect(sx,sy,tileSize,tileSize);
   }
 
-  // Grid lines
-  if (tileSize >= 5) {
-    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-    ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    for (let ty = y0; ty <= y1+1; ty++) {
-      const { sy } = tileToScreen(0, ty);
-      ctx.moveTo(tileToScreen(x0,ty).sx, sy);
-      ctx.lineTo(tileToScreen(x1+1,ty).sx, sy);
-    }
-    for (let tx = x0; tx <= x1+1; tx++) {
-      const { sx } = tileToScreen(tx, 0);
-      ctx.moveTo(sx, tileToScreen(tx,y0).sy);
-      ctx.lineTo(sx, tileToScreen(tx,y1+1).sy);
-    }
+  // Grid
+  if (tileSize>=5) {
+    ctx.strokeStyle='rgba(0,0,0,0.22)'; ctx.lineWidth=0.5; ctx.beginPath();
+    for (let ty=y0;ty<=y1+1;ty++) { const {sy}=tileToScreen(0,ty); ctx.moveTo(tileToScreen(x0,ty).sx,sy); ctx.lineTo(tileToScreen(x1+1,ty).sx,sy); }
+    for (let tx=x0;tx<=x1+1;tx++) { const {sx}=tileToScreen(tx,0); ctx.moveTo(sx,tileToScreen(tx,y0).sy); ctx.lineTo(sx,tileToScreen(tx,y1+1).sy); }
     ctx.stroke();
   }
 
-  // Placed items
-  for (const pi of Object.values(farmItems)) {
-    const item = ITEM_MAP[pi.id];
-    if (!item) continue;
-    const { sx, sy } = tileToScreen(pi.x, pi.y);
-    const pw = item.w * tileSize, ph = item.h * tileSize;
-    if (sx+pw < 0 || sx > W || sy+ph < 0 || sy > H) continue;
+  // Placed items (not selected+moving — those get drawn at preview position)
+  for (const [k, pi] of Object.entries(farmItems)) {
+    const iid=parseInt(k);
+    const item=ITEM_MAP[pi.id]; if (!item) continue;
+    // If this item is selected and we're moving, skip (drawn as preview below)
+    if (selMode==='moving' && selIids.has(iid)) continue;
 
-    ctx.globalAlpha = 0.88;
-    ctx.fillStyle = item.color;
-    ctx.fillRect(sx+1, sy+1, pw-2, ph-2);
-    ctx.globalAlpha = 1;
+    const {sx,sy}=tileToScreen(pi.x,pi.y);
+    const pw=item.w*tileSize, ph=item.h*tileSize;
+    if (sx+pw<0||sx>W||sy+ph<0||sy>H) continue;
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(sx+1, sy+1, pw-2, ph-2);
+    // Dim selected items while drawing rect (feedback)
+    const dimmed = selMode==='selected'||selMode==='moving' ? false : false;
+    ctx.globalAlpha = dimmed ? 0.5 : 0.90;
 
-    if (tileSize >= 8) {
-      const fsize = Math.min(item.w * tileSize * 0.55, item.h * tileSize * 0.55, 22);
-      ctx.font = `${fsize}px serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'transparent'; // emoji only
-      ctx.fillText(item.emoji, sx + pw/2, sy + ph/2);
+    if (!drawSprite(item.id, sx, sy, pw, ph)) {
+      ctx.fillStyle=item.color; ctx.fillRect(sx+1,sy+1,pw-2,ph-2);
+      ctx.strokeStyle='rgba(255,255,255,0.30)'; ctx.lineWidth=1;
+      ctx.strokeRect(sx+1,sy+1,pw-2,ph-2);
+      if (tileSize>=8) drawEmoji(item.emoji, sx+pw/2, sy+ph/2, Math.min(pw*0.65,ph*0.65,30));
+    }
+    ctx.globalAlpha=1;
+
+    // Label for large multi-tile items
+    if (tileSize>=16 && (item.w>1||item.h>1)) {
+      const lh=11;
+      ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(sx+1,sy+ph-lh-1,pw-2,lh+1);
+      ctx.fillStyle='#fff'; ctx.font=`${Math.min(9,lh-1)}px sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(item.name, sx+pw/2, sy+ph-lh/2-1);
     }
 
-    if (tileSize >= 16 && (item.w > 1 || item.h > 1)) {
-      const lh = 11;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(sx+1, sy+ph-lh-1, pw-2, lh+1);
-      ctx.fillStyle = '#fff';
-      ctx.font = `${Math.min(9, lh-1)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(item.name, sx+pw/2, sy+ph-lh/2-1);
+    // Selection highlight
+    if (selIids.has(iid)) {
+      ctx.strokeStyle='#60b8ff'; ctx.lineWidth=Math.max(1.5, tileSize*0.08);
+      ctx.strokeRect(sx+1,sy+1,pw-2,ph-2);
+      ctx.fillStyle='rgba(96,184,255,0.12)'; ctx.fillRect(sx+1,sy+1,pw-2,ph-2);
+    }
+  }
+
+  // Moving preview
+  if (selMode==='moving' && selIids.size) {
+    checkMoveOk();
+    const tint = moveOk ? 'rgba(80,220,80,0.18)' : 'rgba(220,60,60,0.22)';
+    const border = moveOk ? '#60e060' : '#e04040';
+    for (const iid of selIids) {
+      const pi=farmItems[iid]; const item=ITEM_MAP[pi.id]; if (!item) continue;
+      const nx=pi.x+moveOff.dx, ny=pi.y+moveOff.dy;
+      const {sx,sy}=tileToScreen(nx,ny);
+      const pw=item.w*tileSize, ph=item.h*tileSize;
+      ctx.globalAlpha=0.75;
+      if (!drawSprite(item.id, sx, sy, pw, ph)) {
+        ctx.fillStyle=item.color; ctx.fillRect(sx+1,sy+1,pw-2,ph-2);
+      }
+      ctx.globalAlpha=1;
+      ctx.fillStyle=tint; ctx.fillRect(sx,sy,pw,ph);
+      ctx.strokeStyle=border; ctx.lineWidth=Math.max(1.5, tileSize*0.08);
+      ctx.strokeRect(sx,sy,pw,ph);
     }
   }
 
   // Farmhouse label
   {
-    const { sx, sy } = tileToScreen(58, 11);
-    const pw = 14*tileSize, ph = 10*tileSize;
-    if (tileSize >= 5) {
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.font = `${Math.min(tileSize*2, 18)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🏡', sx+pw/2, sy+ph/2);
+    const {sx,sy}=tileToScreen(58,9); const pw=13*tileSize, ph=9*tileSize;
+    if (tileSize>=5) drawEmoji('🏡', sx+pw/2, sy+ph/2, Math.min(tileSize*3,34));
+  }
+
+  // Selection rect (drawing mode)
+  if (selMode==='drawing' && selRect) {
+    const r=_normRect();
+    if (r) {
+      const {sx:rx,sy:ry}=tileToScreen(r.x1,r.y1);
+      const rw=(r.x2-r.x1)*tileSize, rh=(r.y2-r.y1)*tileSize;
+      ctx.fillStyle='rgba(96,184,255,0.10)'; ctx.fillRect(rx,ry,rw,rh);
+      ctx.strokeStyle='rgba(96,184,255,0.70)'; ctx.lineWidth=1.5;
+      ctx.setLineDash([4,3]); ctx.strokeRect(rx,ry,rw,rh); ctx.setLineDash([]);
     }
   }
 
-  // Hover preview
-  if (hoveredTile && currentTool === 'place' && selectedId) {
-    const item = ITEM_MAP[selectedId];
-    if (item) {
-      const { sx, sy } = tileToScreen(hoveredTile.tx, hoveredTile.ty);
-      const pw = item.w * tileSize, ph = item.h * tileSize;
-      const ok = canPlaceAt(hoveredTile.tx, hoveredTile.ty, item);
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = ok ? item.color : '#e03030';
-      ctx.fillRect(sx, sy, pw, ph);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = ok ? '#ffffff' : '#ff3030';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sx, sy, pw, ph);
-      if (tileSize >= 8) {
-        const fsize = Math.min(item.w*tileSize*0.55, item.h*tileSize*0.55, 22);
-        ctx.font = `${fsize}px serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(item.emoji, sx+pw/2, sy+ph/2);
+  // Place hover preview
+  if (hoveredTile && currentTool==='place' && selectedId) {
+    const item=ITEM_MAP[selectedId]; if (item) {
+      const {sx,sy}=tileToScreen(hoveredTile.tx,hoveredTile.ty);
+      const pw=item.w*tileSize, ph=item.h*tileSize;
+      const ok=canPlaceAt(hoveredTile.tx,hoveredTile.ty,item);
+      ctx.globalAlpha=0.65;
+      if (!drawSprite(item.id, sx, sy, pw, ph)) {
+        ctx.fillStyle=ok?item.color:'#e03030'; ctx.fillRect(sx,sy,pw,ph);
       }
+      ctx.globalAlpha=1;
+      ctx.strokeStyle=ok?'#ffffff':'#ff3030'; ctx.lineWidth=2;
+      ctx.strokeRect(sx,sy,pw,ph);
+      if (!SD[item.id] && tileSize>=6)
+        drawEmoji(item.emoji, sx+pw/2, sy+ph/2, Math.min(pw*0.65,ph*0.65,30));
     }
   }
 
-  // Erase hover
-  if (hoveredTile && currentTool === 'erase') {
-    const iid = occupancy[hoveredTile.ty]?.[hoveredTile.tx];
-    if (iid !== null && iid !== undefined) {
-      const pi = farmItems[iid];
-      const item = pi && ITEM_MAP[pi.id];
+  // Erase hover highlight
+  if (hoveredTile && currentTool==='erase') {
+    const iid=occupancy[hoveredTile.ty]?.[hoveredTile.tx];
+    if (iid!==null && iid!==undefined) {
+      const pi=farmItems[iid]; const item=pi&&ITEM_MAP[pi.id];
       if (item) {
-        const { sx, sy } = tileToScreen(pi.x, pi.y);
-        ctx.globalAlpha = 0.45;
-        ctx.fillStyle = '#e03030';
-        ctx.fillRect(sx, sy, item.w*tileSize, item.h*tileSize);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = '#ff3030';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(sx, sy, item.w*tileSize, item.h*tileSize);
+        const {sx,sy}=tileToScreen(pi.x,pi.y);
+        ctx.globalAlpha=0.45; ctx.fillStyle='#e03030';
+        ctx.fillRect(sx,sy,item.w*tileSize,item.h*tileSize);
+        ctx.globalAlpha=1; ctx.strokeStyle='#ff3030'; ctx.lineWidth=2;
+        ctx.strokeRect(sx,sy,item.w*tileSize,item.h*tileSize);
       }
     }
   }
 
   // Farm boundary
-  const { sx: bx, sy: by } = tileToScreen(0, 0);
-  ctx.strokeStyle = 'rgba(255,215,0,0.2)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(bx, by, FARM_W*tileSize, FARM_H*tileSize);
+  const {sx:bx,sy:by}=tileToScreen(0,0);
+  ctx.strokeStyle='rgba(255,215,0,0.18)'; ctx.lineWidth=2;
+  ctx.strokeRect(bx,by,FARM_W*tileSize,FARM_H*tileSize);
 
-  // Tile coords overlay at high zoom
-  if (tileSize >= 28) {
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.font = '7px monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    for (let ty = y0; ty <= y1; ty++)
-      for (let tx = x0; tx <= x1; tx++) {
-        const { sx, sy } = tileToScreen(tx, ty);
-        ctx.fillText(`${tx},${ty}`, sx+1, sy+1);
-      }
+  // Tile coords at high zoom
+  if (tileSize>=28) {
+    ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.font='7px monospace';
+    ctx.textAlign='left'; ctx.textBaseline='top';
+    for (let ty=y0;ty<=y1;ty++) for (let tx=x0;tx<=x1;tx++) {
+      const {sx,sy}=tileToScreen(tx,ty); ctx.fillText(`${tx},${ty}`,sx+1,sy+1);
+    }
   }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PLACE / ERASE HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function placeItem(tx, ty) {
+  if (!selectedId) return;
+  const item=ITEM_MAP[selectedId]; if (!item) return;
+  if (item.w===1&&item.h===1) {
+    const ex=occupancy[ty]?.[tx];
+    if (ex!==null&&ex!==undefined) {
+      const ei=ITEM_MAP[farmItems[ex]?.id];
+      if (ei&&ei.w===1&&ei.h===1) { saveUndo(); removeItemByIid(ex); }
+    }
+  }
+  if (!canPlaceAt(tx,ty,item)) return;
+  saveUndo();
+  const iid=nextIid++;
+  farmItems[iid]={id:selectedId,x:tx,y:ty};
+  for (let dy=0;dy<item.h;dy++) for (let dx=0;dx<item.w;dx++) occupancy[ty+dy][tx+dx]=iid;
+  updateCounter(); render();
+}
+function eraseAt(tx, ty) {
+  if (tx<0||ty<0||tx>=FARM_W||ty>=FARM_H) return;
+  const iid=occupancy[ty][tx];
+  if (iid!==null&&iid!==undefined) { removeItemByIid(iid); render(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CURSOR TOOLTIP
+// ═══════════════════════════════════════════════════════════════════
+const tooltip=document.getElementById('cursorTooltip');
+const ctIcon=document.getElementById('ctIcon'), ctName=document.getElementById('ctName'), ctSub=document.getElementById('ctSub');
+
+function updateTooltip(mx, my, inFarm) {
+  if (!inFarm||!selectedId||currentTool!=='place') { tooltip.style.display='none'; return; }
+  const item=ITEM_MAP[selectedId]; if (!item) { tooltip.style.display='none'; return; }
+  ctIcon.style.background=item.color; ctIcon.textContent=item.emoji;
+  ctName.textContent=item.name;
+  const parts=[]; if (item.season) parts.push(item.season);
+  if (item.harvestType) parts.push(item.harvestType==='repeat'?'Repeating':'Once harvest');
+  else parts.push(`${item.w}×${item.h} tiles`);
+  ctSub.textContent=parts.join(' · ');
+  const aw=canvasArea.clientWidth, ah=canvasArea.clientHeight;
+  const tw=185, th=50;
+  let tx2=mx+16, ty2=my-th/2;
+  if (tx2+tw>aw-6) tx2=mx-tw-10;
+  if (ty2<4) ty2=4; if (ty2+th>ah-4) ty2=ah-th-4;
+  tooltip.style.left=tx2+'px'; tooltip.style.top=ty2+'px'; tooltip.style.display='flex';
 }
 
 // ═══════════════════════════════════════════════════════════════════
 // EVENTS
 // ═══════════════════════════════════════════════════════════════════
 canvas.addEventListener('mousemove', e => {
-  const r = canvas.getBoundingClientRect();
-  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
 
-  if (isPanning && panStart) {
-    offsetX += sx - panStart.x;
-    offsetY += sy - panStart.y;
-    panStart = { x: sx, y: sy };
+  if (isPanning&&panStart) {
+    offsetX+=sx-panStart.x; offsetY+=sy-panStart.y; panStart={x:sx,y:sy}; render(); return;
+  }
+
+  const {tx,ty}=screenToTile(sx,sy);
+  hoveredTile={tx,ty};
+  const inFarm=tx>=0&&tx<FARM_W&&ty>=0&&ty<FARM_H;
+  document.getElementById('coordsDisplay').textContent=inFarm?`Tile  ${tx}, ${ty}`:'Outside farm';
+
+  // Selection: drawing rect
+  if (currentTool==='select' && selMode==='drawing' && selRect) {
+    selRect.tx2=tx; selRect.ty2=ty;
+    render(); return;
+  }
+  // Selection: moving
+  if (currentTool==='select' && selMode==='moving' && moveAnchor) {
+    moveOff={dx:tx-moveAnchor.tx, dy:ty-moveAnchor.ty};
     render(); return;
   }
 
-  const { tx, ty } = screenToTile(sx, sy);
-  hoveredTile = { tx, ty };
-
-  const inFarm = tx >= 0 && tx < FARM_W && ty >= 0 && ty < FARM_H;
-  document.getElementById('coordsDisplay').textContent =
-    inFarm ? `Tile  ${tx}, ${ty}` : 'Outside farm';
-
   if (isPainting) {
-    if (currentTool === 'place') placeItem(tx, ty);
-    else if (currentTool === 'erase') eraseAt(tx, ty);
+    if (currentTool==='place') placeItem(tx,ty);
+    else if (currentTool==='erase') { saveUndo(); eraseAt(tx,ty); updateCounter(); }
   }
+  updateTooltip(sx,sy,inFarm);
   render();
 });
 
 canvas.addEventListener('mousedown', e => {
-  const r = canvas.getBoundingClientRect();
-  const sx = e.clientX - r.left, sy = e.clientY - r.top;
-  const { tx, ty } = screenToTile(sx, sy);
+  if (e.button===2) return; // handled by contextmenu event
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  const {tx,ty}=screenToTile(sx,sy);
+  hideContextMenu();
+  strokeSaved=false;
 
-  if (e.button === 1 || currentTool === 'pan') {
-    isPanning = true;
-    panStart = { x: sx, y: sy };
-    canvas.style.cursor = 'grabbing';
-    return;
+  if (e.button===1||currentTool==='pan') {
+    isPanning=true; panStart={x:sx,y:sy}; canvas.style.cursor='grabbing'; return;
   }
-  if (e.button === 2) { eraseAt(tx, ty); return; }
 
-  if (currentTool === 'place') { placeItem(tx, ty); isPainting = true; }
-  else if (currentTool === 'erase') { eraseAt(tx, ty); isPainting = true; }
+  if (currentTool==='select') {
+    if (selMode==='selected') {
+      // If clicking on a selected item — start moving
+      const iid=occupancy[ty]?.[tx];
+      if (iid!==null&&iid!==undefined&&selIids.has(iid)) {
+        selMode='moving'; moveAnchor={tx,ty}; moveOff={dx:0,dy:0}; return;
+      }
+      // Otherwise start new selection
+      clearSelection();
+    }
+    // Start drawing selection rect
+    selMode='drawing'; selRect={tx1:tx,ty1:ty,tx2:tx,ty2:ty};
+    render(); return;
+  }
+
+  if (currentTool==='place') { placeItem(tx,ty); isPainting=true; }
+  else if (currentTool==='erase') { saveUndo(); eraseAt(tx,ty); updateCounter(); isPainting=true; }
 });
 
-canvas.addEventListener('mouseup', () => {
-  isPainting = false; isPanning = false; panStart = null;
-  canvas.style.cursor = currentTool === 'pan' ? 'grab' : 'crosshair';
+canvas.addEventListener('mouseup', e => {
+  isPanning=false; panStart=null;
+  canvas.style.cursor=currentTool==='pan'?'grab':'crosshair';
+
+  if (currentTool==='select') {
+    if (selMode==='drawing') {
+      selectInRect();
+      selMode = selIids.size ? 'selected' : 'idle';
+      selRect = null;
+      const badge=document.getElementById('selBadge');
+      if (selIids.size) { badge.textContent=`${selIids.size} item${selIids.size>1?'s':''} selected · Del to erase · drag to move`; badge.style.display='block'; }
+      else badge.style.display='none';
+    } else if (selMode==='moving') {
+      applyMove();
+      selMode='selected';
+      updateCounter();
+    }
+    render(); return;
+  }
+  isPainting=false;
 });
 
 canvas.addEventListener('mouseleave', () => {
-  hoveredTile = null; isPainting = false; isPanning = false;
-  render();
+  hoveredTile=null; isPainting=false; isPanning=false;
+  tooltip.style.display='none'; render();
 });
 
-canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  const {tx,ty}=screenToTile(sx,sy);
+  showContextMenu(sx, sy, tx, ty);
+});
+
+// Dismiss context menu on canvas click
+canvas.addEventListener('mousedown', () => hideContextMenu(), true);
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  const r = canvas.getBoundingClientRect();
-  const sx = e.clientX - r.left, sy = e.clientY - r.top;
-  const factor = e.deltaY < 0 ? 1.15 : 0.87;
-  const ns = Math.max(3, Math.min(64, tileSize * factor));
-  offsetX = sx - (sx - offsetX) * (ns / tileSize);
-  offsetY = sy - (sy - offsetY) * (ns / tileSize);
-  tileSize = ns;
-  render();
-}, { passive: false });
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  const f=e.deltaY<0?1.15:0.87;
+  const ns=Math.max(3,Math.min(64,tileSize*f));
+  offsetX=sx-(sx-offsetX)*(ns/tileSize); offsetY=sy-(sy-offsetY)*(ns/tileSize);
+  tileSize=ns; render();
+},{passive:false});
 
-// Keyboard shortcuts
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
-  if (e.key === 'e' || e.key === 'E') setTool('erase');
-  else if (e.key === 'p' || e.key === 'P') setTool('place');
-  else if (e.key === ' ')  { e.preventDefault(); setTool('pan'); }
-  else if (e.key === 'Escape') {
-    selectedId = null;
-    document.querySelectorAll('.item-btn').forEach(b => b.classList.remove('selected'));
-    document.getElementById('selectedInfo').innerHTML =
-      '<div style="color:#445;font-size:0.75rem">Select an item, then click the<br>farm to place it. Right-click removes.</div>';
-    render();
+  if (e.target.tagName==='INPUT') return;
+  if ((e.ctrlKey||e.metaKey) && e.key==='z') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey||e.metaKey) && (e.key==='y'||(e.shiftKey&&e.key==='z'))) { e.preventDefault(); redo(); return; }
+  if (e.key==='e'||e.key==='E') setTool('erase');
+  else if (e.key==='p'||e.key==='P') setTool('place');
+  else if (e.key==='s'||e.key==='S') setTool('select');
+  else if (e.key===' ') { e.preventDefault(); setTool('pan'); }
+  else if (e.key==='Escape') {
+    hideContextMenu();
+    if (currentTool==='select') { clearSelection(); render(); return; }
+    selectedId=null;
+    document.querySelectorAll('.item-btn').forEach(b=>b.classList.remove('selected'));
+    document.getElementById('selectedInfo').innerHTML='<div style="color:#445;font-size:0.73rem">Select an item, then click the<br>farm to place it.</div>';
+    tooltip.style.display='none'; render();
   }
-  else if (e.key === 'Delete') {
-    if (hoveredTile) eraseAt(hoveredTile.tx, hoveredTile.ty);
+  else if (e.key==='Delete'||e.key==='Backspace') {
+    if (currentTool==='select' && selIids.size) { e.preventDefault(); deleteSelected(); }
+    else if (hoveredTile) { saveUndo(); eraseAt(hoveredTile.tx,hoveredTile.ty); updateCounter(); render(); }
   }
+});
+
+// Dismiss context menu on outside click
+document.addEventListener('mousedown', e => {
+  const menu=document.getElementById('contextMenu');
+  if (!menu.contains(e.target)) hideContextMenu();
 });
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOLS
 // ═══════════════════════════════════════════════════════════════════
 function setTool(t) {
-  currentTool = t;
-  ['place','erase','pan'].forEach(k => {
-    const el = document.getElementById(`tool${k[0].toUpperCase()}${k.slice(1)}`);
-    el.classList.toggle('active', k === t);
+  if (currentTool==='select' && t!=='select') clearSelection();
+  currentTool=t;
+  ['place','select','erase','pan'].forEach(k => {
+    document.getElementById(`tool${k[0].toUpperCase()}${k.slice(1)}`)?.classList.toggle('active',k===t);
   });
-  canvas.style.cursor = t === 'pan' ? 'grab' : 'crosshair';
+  canvas.style.cursor=t==='pan'?'grab':'crosshair';
+  if (t!=='place') { tooltip.style.display='none'; }
+  render();
 }
 
 // ═══════════════════════════════════════════════════════════════════
 // ZOOM / VIEW
 // ═══════════════════════════════════════════════════════════════════
-function zoom(factor) {
-  const cx = canvas.width/2, cy = canvas.height/2;
-  const ns = Math.max(3, Math.min(64, tileSize * factor));
-  offsetX = cx - (cx - offsetX) * (ns / tileSize);
-  offsetY = cy - (cy - offsetY) * (ns / tileSize);
-  tileSize = ns;
-  render();
+function zoom(f) {
+  const cx=canvas.width/2, cy=canvas.height/2;
+  const ns=Math.max(3,Math.min(64,tileSize*f));
+  offsetX=cx-(cx-offsetX)*(ns/tileSize); offsetY=cy-(cy-offsetY)*(ns/tileSize);
+  tileSize=ns; render();
 }
-
 function resetView() {
-  tileSize = Math.min((canvas.width - 40) / FARM_W, (canvas.height - 40) / FARM_H);
-  offsetX = (canvas.width  - FARM_W * tileSize) / 2;
-  offsetY = (canvas.height - FARM_H * tileSize) / 2;
+  tileSize=Math.min((canvas.width-40)/FARM_W,(canvas.height-40)/FARM_H);
+  offsetX=(canvas.width-FARM_W*tileSize)/2; offsetY=(canvas.height-FARM_H*tileSize)/2;
   render();
 }
 
@@ -896,85 +1462,58 @@ function resetView() {
 // SIDEBAR
 // ═══════════════════════════════════════════════════════════════════
 function buildSidebar() {
-  const container = document.getElementById('sidebarItems');
-  container.innerHTML = '';
-
+  const container=document.getElementById('sidebarItems');
+  container.innerHTML='';
   CATEGORIES.forEach(cat => {
-    const header = document.createElement('div');
-    header.className = 'category-header';
-    header.innerHTML = `<span class="category-arrow">▶</span>${cat.emoji} ${cat.label}`;
-    header.addEventListener('click', () => toggleCat(cat.id));
+    const header=document.createElement('div'); header.className='category-header';
+    header.innerHTML=`<span class="category-arrow">▶</span>${cat.emoji} ${cat.label}`;
+    header.addEventListener('click',()=>toggleCat(cat.id));
     container.appendChild(header);
-
-    const list = document.createElement('div');
-    list.className = 'category-items hidden';
-    list.id = `cat-${cat.id}`;
-
+    const list=document.createElement('div'); list.className='category-items hidden'; list.id=`cat-${cat.id}`;
     cat.items.forEach(item => {
-      const btn = document.createElement('button');
-      btn.className = 'item-btn';
-      btn.id = `item-${item.id}`;
-      btn.dataset.itemId = item.id;
-      btn.dataset.search = `${cat.label} ${item.name}`.toLowerCase();
-      btn.innerHTML = `
-        <div class="item-icon" style="background:${item.color}">${item.emoji}</div>
-        <span>${item.name}</span>
-        <span class="item-size">${item.w}×${item.h}</span>`;
-      btn.addEventListener('click', () => selectItem(item.id));
+      const btn=document.createElement('button'); btn.className='item-btn';
+      btn.id=`item-${item.id}`; btn.dataset.itemId=item.id;
+      btn.dataset.search=`${cat.label} ${item.name}`.toLowerCase();
+      btn.innerHTML=`<div class="item-icon" style="background:${item.color}">${item.emoji}</div><span>${item.name}</span><span class="item-size">${item.w}×${item.h}</span>`;
+      btn.addEventListener('click',()=>selectItem(item.id));
       list.appendChild(btn);
     });
-
     container.appendChild(list);
   });
 }
-
 function toggleCat(id) {
-  const list = document.getElementById(`cat-${id}`);
-  const arrow = list.previousElementSibling.querySelector('.category-arrow');
-  const wasHidden = list.classList.contains('hidden');
-  list.classList.toggle('hidden', !wasHidden);
-  arrow.classList.toggle('open', wasHidden);
+  const list=document.getElementById(`cat-${id}`);
+  const arrow=list.previousElementSibling.querySelector('.category-arrow');
+  const wasHidden=list.classList.contains('hidden');
+  list.classList.toggle('hidden',!wasHidden); arrow.classList.toggle('open',wasHidden);
 }
-
 function selectItem(itemId) {
-  selectedId = itemId;
-  document.querySelectorAll('.item-btn').forEach(b =>
-    b.classList.toggle('selected', b.dataset.itemId === itemId));
-
-  const item = ITEM_MAP[itemId];
+  selectedId=itemId; pushRecent(itemId);
+  document.querySelectorAll('.item-btn').forEach(b=>b.classList.toggle('selected',b.dataset.itemId===itemId));
+  const item=ITEM_MAP[itemId];
   if (item) {
-    const note = item.note ? `<br>${item.note}` : '';
-    document.getElementById('selectedInfo').innerHTML =
-      `<div class="si-name">${item.emoji} ${item.name}</div>
-       <div class="si-tip">Size: ${item.w}×${item.h} tiles${note}<br>Click farm to place · Right-click removes</div>`;
-    if (currentTool !== 'place') setTool('place');
+    const infoEl=document.getElementById('selectedInfo');
+    const season=item.season?`${item.season} · `:'';
+    const harvest=item.harvestType?(item.harvestType==='repeat'?'Repeating':'Once harvest'):`${item.w}×${item.h} tiles`;
+    const noteHtml=item.note?`<div class="si-examples">${item.note}</div>`:'';
+    infoEl.innerHTML=`<div class="si-preview"><div class="si-swatch" style="background:${item.color}">${item.emoji}</div><div><div class="si-name">${item.name}</div><div class="si-tip">${season}${harvest}</div>${noteHtml}</div></div><div class="si-tip">Click to place · Right-click for menu</div>`;
+    if (currentTool!=='place') setTool('place');
   }
   render();
 }
-
 function filterItems(q) {
-  q = q.toLowerCase().trim();
+  q=q.toLowerCase().trim();
   CATEGORIES.forEach(cat => {
-    const list = document.getElementById(`cat-${cat.id}`);
-    const header = list.previousElementSibling;
-    const arrow = header.querySelector('.category-arrow');
-    let any = false;
-
+    const list=document.getElementById(`cat-${cat.id}`);
+    const header=list.previousElementSibling, arrow=header.querySelector('.category-arrow');
+    let any=false;
     list.querySelectorAll('.item-btn').forEach(btn => {
-      const show = !q || btn.dataset.search.includes(q);
-      btn.style.display = show ? '' : 'none';
-      if (show) any = true;
+      const show=!q||btn.dataset.search.includes(q);
+      btn.style.display=show?'':'none'; if (show) any=true;
     });
-
-    header.style.display = any ? '' : 'none';
-    if (q && any) {
-      list.classList.remove('hidden');
-      arrow.classList.add('open');
-    }
-    if (!q) {
-      list.style.display = '';
-      header.style.display = '';
-    }
+    header.style.display=any?'':'none';
+    if (q&&any) { list.classList.remove('hidden'); arrow.classList.add('open'); }
+    if (!q) { list.style.display=''; header.style.display=''; }
   });
 }
 
@@ -983,48 +1522,34 @@ function filterItems(q) {
 // ═══════════════════════════════════════════════════════════════════
 function clearFarm() {
   if (!confirm('Clear all placed items? This cannot be undone.')) return;
-  farmItems = {};
-  nextIid   = 0;
-  clearOccupancy();
-  render();
+  saveUndo(); strokeSaved=true;
+  farmItems={}; nextIid=0; clearOccupancy(); clearSelection(); updateCounter(); render();
 }
-
 function exportLayout() {
-  const data = JSON.stringify({ version: 2, items: Object.values(farmItems) }, null, 2);
-  const a = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(new Blob([data], { type: 'application/json' })),
-    download: 'farm-layout.json',
-  });
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const data=JSON.stringify({version:2,items:Object.values(farmItems)},null,2);
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:'farm-layout.json'});
+  a.click(); URL.revokeObjectURL(a.href);
 }
-
 function importLayout() {
-  const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
-  input.onchange = e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
+  const input=Object.assign(document.createElement('input'),{type:'file',accept:'.json'});
+  input.onchange=e=>{
+    const file=e.target.files[0]; if (!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
       try {
-        const data = JSON.parse(ev.target.result);
-        if (!data.items) throw new Error();
-        farmItems = {};
-        nextIid   = 0;
-        clearOccupancy();
-        data.items.forEach(pi => {
-          const item = ITEM_MAP[pi.id];
-          if (!item) return;
-          const iid = nextIid++;
-          farmItems[iid] = { id: pi.id, x: pi.x, y: pi.y };
-          for (let dy = 0; dy < item.h; dy++)
-            for (let dx = 0; dx < item.w; dx++) {
-              const cx = pi.x+dx, cy = pi.y+dy;
-              if (cy >= 0 && cy < FARM_H && cx >= 0 && cx < FARM_W)
-                occupancy[cy][cx] = iid;
-            }
+        const data=JSON.parse(ev.target.result); if (!data.items) throw new Error();
+        saveUndo(); strokeSaved=true;
+        farmItems={}; nextIid=0; clearOccupancy();
+        data.items.forEach(pi=>{
+          const item=ITEM_MAP[pi.id]; if (!item) return;
+          const iid=nextIid++;
+          farmItems[iid]={id:pi.id,x:pi.x,y:pi.y};
+          for (let dy=0;dy<item.h;dy++) for (let dx=0;dx<item.w;dx++) {
+            const cx=pi.x+dx, cy=pi.y+dy;
+            if (cy>=0&&cy<FARM_H&&cx>=0&&cx<FARM_W) occupancy[cy][cx]=iid;
+          }
         });
-        render();
+        updateCounter(); render();
       } catch { alert('Invalid layout file.'); }
     };
     reader.readAsText(file);
@@ -1038,6 +1563,7 @@ function importLayout() {
 buildSidebar();
 resizeCanvas();
 resetView();
+_updateUndoUI();
 window.addEventListener('resize', resizeCanvas);
 </script>
 </body>
